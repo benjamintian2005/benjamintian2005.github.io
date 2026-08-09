@@ -1,31 +1,26 @@
-# Personal Website
+# benjamintian2005.github.io
 
-This is my personal website hosted on GitHub Pages, designed to showcase my work, interests, and ongoing projects. The site includes sections for my profile, media portfolio, blog, and other personal content.
+Personal portfolio site for Benjamin Tian (CS @ NYU), hosted on GitHub Pages.
 
-## Features
-- **Profile Section**: About me, contact information, and links to my social media accounts.
-- **Portfolio Section**: Showcases my personal projects, including software development work, artwork, and other creative endeavors.
-- **Blog Section**: A place for me to share thoughts, tutorials, or news updates.
-- **Responsive Design**: The site is optimized for viewing on both desktop and mobile devices.
+A single page listing projects with links to source and live demos, plus contact links and a resume link.
 
-## Tech Stack
-- **HTML/CSS**: The core technologies for structuring and styling the site.
-- **JavaScript**: Used for interactive features.
-- **GitHub Pages**: Hosting platform for serving the static site.
-- **Jekyll** (optional): If you're using Jekyll, a simple static site generator, it may be included for generating the blog or portfolio sections.
+## Stack
 
-## Demo
+Plain HTML/CSS/JS — no build step, no framework. Deploys as-is via GitHub Pages.
 
-You can view the live demo of the website hosted on GitHub Pages here:
+- `index.html` — page structure and project content
+- `global.css` — reset and design tokens (colors, type, spacing)
+- `index.css` — layout and components
+- `index.js` — progressive-enhancement typing effect on the header tagline (skipped when `prefers-reduced-motion` is set)
 
-[**Live Demo**](https://benjamintian2005.github.io/)
+## Running locally
 
-## Installation
+No build step required. Serve the directory with any static file server, e.g.:
 
-To run the project locally:
+```bash
+npx serve .
+```
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/personal-website.git
+## Live site
 
-##
+https://benjamintian2005.github.io/
