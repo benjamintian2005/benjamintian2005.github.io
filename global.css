@@ -21,6 +21,7 @@
   --color-accent: #7c5cff;
   --color-accent-soft: rgba(124, 92, 255, 0.16);
   --color-warm: #ff8a4c;
+  --color-plasma: #36e2d6;
 
   /* layout */
   --content-width: 46rem;
@@ -91,22 +92,6 @@ p {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-
-.skip-link {
-  position: absolute;
-  top: -100%;
-  left: var(--space-3);
-  background: var(--color-accent);
-  color: #fff;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  z-index: 100;
-  transition: top 0.15s ease;
-}
-
-.skip-link:focus {
-  top: var(--space-3);
 }
 
 @media (prefers-reduced-motion: reduce) {
