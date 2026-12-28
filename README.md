@@ -2,16 +2,35 @@
 
 Personal portfolio site for Benjamin Tian (CS @ NYU), hosted on GitHub Pages.
 
-A single page listing projects with links to source and live demos, plus contact links and a resume link.
+A single page of experience and projects, scattered through one cellular automaton that runs from the top of the page to the bottom.
+
+## How the pattern works
+
+Each row of cells is worked out from the row above it, starting from a single cell (Rule 30 by default). Cells under text are held off, so the pattern flows around the words and closes up again underneath. The page runs it twice, once with a cell flipped and once without, and paints every cell that differs yellow.
+
+The small pattern above each project is Conway's Game of Life.
 
 ## Stack
 
 Plain HTML/CSS/JS — no build step, no framework. Deploys as-is via GitHub Pages.
 
-- `index.html` — page structure and project content
-- `global.css` — reset and design tokens (colors, type, spacing)
+- `index.html` — page structure and all the content
+- `global.css` — reset, colors and type
 - `index.css` — layout and components
-- `index.js` — progressive-enhancement typing effect on the header tagline (skipped when `prefers-reduced-motion` is set)
+- `index.js` — connects the page to the two scripts below
+- `js/cascade.js` — the automaton behind the page
+- `js/life.js` — the Game of Life and the scene above each project
+
+## Adding a job or project
+
+Copy an `<article class="block">` in `index.html` and change its text. The pattern works itself out again around whatever is there.
+
+- `data-hold` on an element keeps the pattern clear of its text; `data-hold="box"` keeps it clear of the whole box
+- `--w` is the width in px, and `--x` is the position from 0 (left) to 1 (right)
+- `--down` is the space above, in px
+- `--up`, with the class `lift`, tucks the block up beside the one before it by that many px when the window is wide enough
+
+A new project's canvas needs a `data-life` name that matches a scene in `js/life.js`.
 
 ## Running locally
 
