@@ -12,13 +12,11 @@
   left: 0;
 }
 
-.sheet,
-.life canvas {
+.sheet {
   image-rendering: pixelated;
 }
 
 .pointer {
-  background: var(--flip);
   outline: 2px solid var(--ink);
   visibility: hidden;
   pointer-events: none;
@@ -78,13 +76,16 @@
   margin-top: clamp(48px, 9vw, 116px);
 }
 
-/* rule switches */
-.rule {
-  width: min(330px, 100%);
-  margin-left: max(0px, (100% - 330px) * 0.3);
-  margin-top: clamp(-90px, 1080px - 100vw, 60px);
+.hint {
+  width: min(250px, 100%);
+  margin-left: max(0px, (100% - 250px) * 0.3);
+  margin-top: clamp(-90px, 1080px - 100vw, 48px);
+  font-size: 18px;
+  line-height: 1.36;
+  font-weight: 650;
 }
 
+/* rule switches, at the end of the page */
 .rule h2 {
   margin-bottom: 6px;
 }
@@ -144,10 +145,6 @@
   background: var(--ink);
 }
 
-.buttons .motion {
-  min-width: 132px;
-}
-
 /* scattered blocks: see the comment at the top of index.html */
 .block {
   width: min(var(--w) * 1px, 100%);
@@ -188,31 +185,12 @@
   margin-top: 10px;
 }
 
-.life {
-  position: relative;
-  width: var(--life-w, 100%);
-  max-width: 100%;
-  height: clamp(var(--h) * 0.67px, var(--h) * 100vw / 1280, var(--h) * 1px);
-  margin-bottom: 12px;
-  overflow: hidden;
-}
-
-.life canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-
 .project p {
   margin-top: 9px;
 }
 
 .project h3 + p {
   margin-top: 8px;
-}
-
-.caption {
-  font-style: italic;
 }
 
 .links a {
