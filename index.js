@@ -58,7 +58,7 @@
   page.querySelector(".flip").addEventListener("click", () => cascade.flipSomewhere());
   page.querySelector(".undo").addEventListener("click", () => cascade.undo());
   page.addEventListener("click", (event) => {
-    if (event.target.closest("a, button") || String(getSelection())) return;
+    if (event.target.closest(".box, .portrait") || String(getSelection())) return;
     const at = cascade.at(event);
     if (!at) return;
     cascade.flip(at);
@@ -67,7 +67,7 @@
   });
   page.addEventListener("pointermove", (event) => {
     if (event.pointerType === "touch") return;
-    hover(event.target.closest("a, button") ? null : cascade.at(event));
+    hover(event.target.closest(".box, .portrait") ? null : cascade.at(event));
   });
   page.addEventListener("pointerleave", () => hover(null));
 

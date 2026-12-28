@@ -1,7 +1,6 @@
 /* the automaton, behind everything */
 .page {
-  --margin: 14px; /* from a section's edge to its text */
-  --gap: 210px; /* between sections, where the pattern spreads out */
+  --gap: 36px; /* between boxes, where the pattern shows through */
 
   position: relative;
   overflow: hidden;
@@ -36,125 +35,132 @@
 main,
 footer {
   position: relative;
-}
-
-/* On small screens the sections stack in the middle of the page, and the
-   pattern runs down both edges and closes up between them. */
-.pair {
-  display: grid;
-  row-gap: var(--gap);
-  margin-top: var(--gap);
-}
-
-/* half the width of a phone, so the first triangle just reaches the edges */
-header.pair {
-  row-gap: 0;
-  margin-top: min(50vw, 210px);
-}
-
-.section {
-  width: min(100% - 42px, 40rem);
+  width: min(56rem, 100% - 2 * var(--gap));
   margin: 0 auto;
-  padding: 24px var(--margin) 28px;
 }
 
-/* the capitals line up with the text below them */
-h1,
-h2 {
-  margin-left: -0.03em;
+.box,
+.portrait {
+  background: var(--paper);
+  border: 2px solid var(--ink);
 }
 
-h1 {
-  font-size: 4.25rem;
-  line-height: 0.92;
+.box {
+  padding: 12px 14px;
+  font-size: 0.9375rem;
+  line-height: 1.42;
 }
 
-h2 {
-  font-size: clamp(3.25rem, 5vw, 4.5rem);
+/* The triangle is as wide as twice its height, so the top of the page is
+   narrow at first and gets wider on the way down, to stay inside it. */
+header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+  padding-top: min(52vw, 210px);
+}
+
+h1.box {
+  padding: 8px 18px 12px;
+  font-size: clamp(2.5rem, 11vw, 3.75rem);
   line-height: 1;
 }
 
-h3 {
-  font-size: 1.625rem;
+.about {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
 }
 
-.entry {
-  margin-top: 2.25rem;
-}
-
-.meta,
-.hint {
-  color: var(--quiet);
-}
-
-/* top of the page */
 .portrait {
   display: block;
-  width: 15rem;
+  width: 8.75rem;
   height: auto;
 }
 
 .intro {
-  margin-top: 1.5rem;
-  font-size: 1.1875rem;
-  line-height: 1.4;
+  max-width: 23rem;
   font-weight: 550;
 }
 
-.hint {
-  margin-top: 12px;
-}
-
-nav {
+nav,
+footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 18px;
-  margin-top: 6px;
+  justify-content: center;
+  gap: 18px;
+}
+
+nav .box,
+footer .box {
+  padding: 9px 12px;
   font-weight: 650;
 }
 
-nav a,
-.link a {
-  display: inline-block;
-  padding: 10px 0;
+.hint.box {
+  padding: 6px 12px;
 }
 
-/* jobs, projects and the stack */
-.role,
-.link a {
-  font-weight: 650;
-}
-
-.link a {
-  margin-right: 10px;
-}
-
-.entry h3 + p {
-  margin-top: 4px;
-}
-
-.entry ul {
+/* sections */
+section {
   display: grid;
-  gap: 8px;
-  margin-top: 10px;
+  justify-items: center;
+  gap: var(--gap);
+  margin-top: calc(2.5 * var(--gap));
+}
+
+h2.box {
+  padding: 6px 14px 9px;
+  font-size: 2.125rem;
+  line-height: 1;
+}
+
+h3 {
+  font-size: 1.3125rem;
+}
+
+.grid {
+  display: grid;
+  align-items: start;
+  gap: var(--gap);
+  width: 100%;
+}
+
+.meta {
+  color: var(--quiet);
+}
+
+.role,
+.link a,
+dt {
+  font-weight: 650;
+}
+
+.box h3 + p {
+  margin-top: 3px;
+}
+
+.box ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
   padding-left: 1.1em;
   list-style: square;
 }
 
-dl .entry {
-  margin-top: 1.25rem;
+.link a {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 8px 0 4px;
 }
 
 /* rule switches, at the end of the page */
-.rule h2 {
-  margin-bottom: 14px;
-}
-
 .switches {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
-  margin: 16px 0;
 }
 
 .switches button {
@@ -186,7 +192,7 @@ dl .entry {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .buttons button {
@@ -207,65 +213,49 @@ dl .entry {
 
 /* end of the page */
 footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px 40px;
-  margin-top: var(--gap);
-  /* in line with the sections above */
-  padding: 32px calc(max(21px, 50vw - 20rem) + var(--margin)) 44px;
+  align-items: center;
+  margin-top: calc(2.5 * var(--gap));
+  padding-bottom: calc(3 * var(--gap));
 }
 
-.email {
-  font-size: clamp(38px, 10.5vw, 4.25rem);
+footer .email {
+  padding: 6px 14px 11px;
+  font-size: 2.125rem;
   font-stretch: 78%;
   font-weight: 750;
-  letter-spacing: -0.005em;
   line-height: 1;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 8px;
 }
 
-.source {
-  padding: 11px 0;
-  font-weight: 650;
+/* tablets: two across, except the three boxes about the rule */
+@media (min-width: 600px) {
+  section:not(.rule) .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-/* From here up there's room for a section on either side of the pattern. */
+/* laptops and up */
 @media (min-width: 900px) {
   .page {
-    --margin: 3.75vw;
-    --gap: 270px;
+    --gap: 54px;
   }
 
-  .pair {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: calc(44vw - 190px);
+  header {
+    padding-top: 15.5rem;
   }
 
-  header.pair {
-    margin-top: 0;
+  .box {
+    font-size: 0.875rem;
   }
 
-  .section {
-    width: auto;
-    margin: 0;
-    padding: 36px 28px 40px var(--margin);
+  .about {
+    flex-direction: row;
   }
 
-  .section:last-child {
-    padding-right: var(--margin);
-    padding-left: 28px;
+  section .grid.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  h1,
-  .email {
-    font-size: 7.2vw;
-  }
-
-  footer {
-    padding-right: var(--margin);
-    padding-left: var(--margin);
+  section .grid.four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
