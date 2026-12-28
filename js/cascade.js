@@ -14,6 +14,7 @@ const SPRAY = 7; // rows of random color at the front of a print
 const GHOST = 14; // rows of the preview under the mouse
 const OPENING_Y = 180; // px down the page to the flip it opens with
 const OPENING_ROWS = 10; // rows it can land in
+const OPENING_TRIES = 20; // cells to try before settling for the best so far
 
 class Cascade {
   constructor(page, sheet) {
@@ -136,11 +137,11 @@ class Cascade {
   }
 
   // Run the rule from the top of the page to the bottom, starting from one cell
-  // in the middle of whatever the text leaves open.
+  // in the middle.
   grow(flips) {
-    const { cols, rows, held } = this.grid;
+    const { cols, rows } = this.grid;
     const cells = new Uint8Array(cols * rows);
-    cells[Math.floor((held.indexOf(0) + cols) / 2)] = 1;
+    cells[cols >> 1] = 1;
     return this.run(cells, flips, 1, rows);
   }
 
@@ -153,19 +154,24 @@ class Cascade {
       const here = y * cols;
       const above = here - cols;
       let alive = 0;
+      let open = 0;
       for (let x = 0; x < cols; x++) {
         if (held[here + x]) continue;
+        open++;
         const l = cells[above + left[above + x]];
         const r = cells[above + right[above + x]];
         cells[here + x] = (this.rule >> (l * 4 + cells[above + x] * 2 + r)) & 1;
         alive |= cells[here + x];
       }
-      // A section can cover every live cell at once, and in a narrow strip they
+      // Sections can cover every live cell at once, and in a narrow strip they
       // can all switch off together. Either would leave the rest of the page
-      // blank, so start again from one cell beside the section, as long as this
-      // is a rule that one cell can survive (001, 010 or 100 turns a cell on).
-      const beside = here + cols - 3;
-      if (!alive && held[here] && !held[beside] && this.rule & 0b10110) cells[beside] = 1;
+      // blank, so start again from the open cell nearest the middle, as long as
+      // this is a rule that one cell can survive (001, 010 or 100 turns a cell on).
+      if (!alive && open && open < cols && this.rule & 0b10110) {
+        let x = cols >> 1;
+        for (let step = 1; held[here + x]; step++) x += step % 2 ? step : -step;
+        cells[here + x] = 1;
+      }
       for (const x of flipped.get(y) || []) {
         if (x < cols && !held[here + x]) cells[here + x] ^= 1;
       }
@@ -174,20 +180,23 @@ class Cascade {
   }
 
   // The flip the page opens with. Luck picks an open cell from a few rows near
-  // the top. Some changes die out early, and which ones depends on the size of
-  // the window, so move along until one gets most of the way down the page.
+  // the top, beside a section, because the text can wipe out a change that
+  // starts above it. Some changes die out early anyway, and which ones depends
+  // on the size of the window, so move along until one gets most of the way down.
   openingFlip() {
-    const { cell, cols, held } = this.grid;
+    const { cell, cols, rows, held } = this.grid;
     const plain = this.grow([]);
-    const top = Math.round(OPENING_Y / cell);
     const open = [];
-    for (let at = top * cols; at < (top + OPENING_ROWS) * cols; at++) {
-      if (held[at] === 0) open.push([Math.floor(at / cols), at % cols]);
+    for (let y = Math.round(OPENING_Y / cell), found = 0; y < rows && found < OPENING_ROWS; y++) {
+      const row = held.subarray(y * cols, (y + 1) * cols);
+      if (!row.includes(1)) continue;
+      found++;
+      row.forEach((v, x) => v || open.push([y, x]));
     }
     const start = Math.floor(this.luck * open.length);
     let best = [];
     let furthest = 0;
-    for (let n = 0; n < open.length && furthest < 0.8; n++) {
+    for (let n = 0; n < Math.min(open.length, OPENING_TRIES) && furthest < 0.7; n++) {
       const [y, x] = open[(start + n) % open.length];
       const cells = this.grow([[y, x]]);
       let last = cells.length - 1;
