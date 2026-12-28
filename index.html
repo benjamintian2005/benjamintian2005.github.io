@@ -26,8 +26,8 @@
     <!--
       One cellular automaton is drawn behind the whole page. It flows around
       every element marked data-hold, so the text always sits on plain paper.
-      Every job, project and list is an .entry: details in the narrow left
-      column, everything else in the wide right one.
+      Each .pair is two sections, one on either side of the pattern. On small
+      screens they stack.
     -->
     <div class="page">
       <canvas
@@ -39,159 +39,153 @@
       <span class="pointer" aria-hidden="true"></span>
 
       <main>
-        <header data-hold class="section">
-          <h1>Benjamin Tian</h1>
-          <div class="entry">
+        <header class="pair">
+          <div data-hold class="section">
+            <h1>Benjamin Tian</h1>
+            <p class="intro">CS student at NYU and forward deployed engineering intern at Attention. I build AI agents and full-stack products, and I have a running fascination with chaos theory and emergent complexity.</p>
+            <nav aria-label="Links">
+              <a href="./Benjamin_Tian_Resume.pdf">Resume</a>
+              <a href="https://github.com/benjamintian2005">GitHub</a>
+              <a href="https://www.linkedin.com/in/benjamin-tian-4b8843149/">LinkedIn</a>
+              <a href="https://23benjamint.itch.io/">itch.io</a>
+              <a href="mailto:bt2388@nyu.edu">bt2388@nyu.edu</a>
+            </nav>
+          </div>
+
+          <div data-hold class="section">
             <img
               class="portrait"
               src="./images/portrait.jpg"
-              width="176"
-              height="234"
+              width="240"
+              height="319"
               alt="Benjamin Tian, smiling, in a navy blazer and white shirt"
             />
-            <div>
-              <p class="intro">CS student at NYU and forward deployed engineering intern at Attention. I build AI agents and full-stack products, and I have a running fascination with chaos theory and emergent complexity.</p>
-              <nav aria-label="Links">
-                <a href="./Benjamin_Tian_Resume.pdf">Resume</a>
-                <a href="https://github.com/benjamintian2005">GitHub</a>
-                <a href="https://www.linkedin.com/in/benjamin-tian-4b8843149/">LinkedIn</a>
-                <a href="https://23benjamint.itch.io/">itch.io</a>
-                <a href="mailto:bt2388@nyu.edu">bt2388@nyu.edu</a>
-              </nav>
-              <p class="hint">Click the pattern. Every click is a new color.</p>
-            </div>
+            <p class="hint">Click the pattern. Every click is a new color.</p>
           </div>
         </header>
 
-        <section data-hold class="section">
-          <h2>Experience</h2>
+        <div class="pair">
+          <section data-hold class="section">
+            <h2>Experience</h2>
 
-          <article class="entry">
-            <h3>Attention</h3>
-            <p class="role">Forward Deployed Engineering Intern</p>
-            <p class="meta">Sep 2026 to present<br />New York, NY</p>
-            <ul>
-              <li>Deployed production LLM agents automating GTM workflows for 20+ enterprise customers: sales calls into structured CRM updates, follow-ups, and deal-risk alerts in Salesforce and HubSpot.</li>
-              <li>Architected agentic integrations connecting agents to customer tech stacks (Slack, Gmail, Zoom, Teams) via REST APIs, webhooks, and MCP.</li>
-              <li>Built an LLM evals harness benchmarking agent output quality, catching regressions pre-release and improving extraction accuracy by 12%.</li>
-            </ul>
-          </article>
+            <article class="entry">
+              <h3>Attention</h3>
+              <p class="role">Forward Deployed Engineering Intern</p>
+              <p class="meta">Sep 2026 to present, New York, NY</p>
+              <ul>
+                <li>Deployed production LLM agents automating GTM workflows for 20+ enterprise customers: sales calls into structured CRM updates, follow-ups, and deal-risk alerts in Salesforce and HubSpot.</li>
+                <li>Architected agentic integrations connecting agents to customer tech stacks (Slack, Gmail, Zoom, Teams) via REST APIs, webhooks, and MCP.</li>
+                <li>Built an LLM evals harness benchmarking agent output quality, catching regressions pre-release and improving extraction accuracy by 12%.</li>
+              </ul>
+            </article>
 
-          <article class="entry">
-            <h3>Royal Bank of Canada</h3>
-            <p class="role">Software Engineering Intern</p>
-            <p class="meta">Jun to Aug 2026<br />Jersey City, NJ</p>
-            <ul>
-              <li>Engineered a Go-based validation feature enforcing role-based access tiers in the CI/CD pipeline, closing a cross-environment access control gap.</li>
-              <li>Built an AI agent on Salus automating vulnerability scanning across 5+ repositories, flagging 6 vulnerabilities and cutting manual review time by 15%.</li>
-              <li>Authored an internal architecture-docs hub using CALM (FINOS) diagrams-as-code, replacing manually maintained Confluence docs.</li>
-            </ul>
-          </article>
+            <article class="entry">
+              <h3>Royal Bank of Canada</h3>
+              <p class="role">Software Engineering Intern</p>
+              <p class="meta">Jun to Aug 2026, Jersey City, NJ</p>
+              <ul>
+                <li>Engineered a Go-based validation feature enforcing role-based access tiers in the CI/CD pipeline, closing a cross-environment access control gap.</li>
+                <li>Built an AI agent on Salus automating vulnerability scanning across 5+ repositories, flagging 6 vulnerabilities and cutting manual review time by 15%.</li>
+                <li>Authored an internal architecture-docs hub using CALM (FINOS) diagrams-as-code, replacing manually maintained Confluence docs.</li>
+              </ul>
+            </article>
 
-          <article class="entry">
-            <h3>fundamenta.ai</h3>
-            <p class="role">Software Engineering Intern</p>
-            <p class="meta">Jun to Aug 2025<br />Brooklyn, NY</p>
-            <ul>
-              <li>Designed a Python geospatial pipeline over OpenStreetMap APIs, collecting 100K+ global retail locations and improving AI training data coverage by 35%.</li>
-              <li>Delivered a responsive Next.js/Supabase/Vercel landing page from Figma designs, optimized for SEO and accessibility.</li>
-            </ul>
-          </article>
+            <article class="entry">
+              <h3>fundamenta.ai</h3>
+              <p class="role">Software Engineering Intern</p>
+              <p class="meta">Jun to Aug 2025, Brooklyn, NY</p>
+              <ul>
+                <li>Designed a Python geospatial pipeline over OpenStreetMap APIs, collecting 100K+ global retail locations and improving AI training data coverage by 35%.</li>
+                <li>Delivered a responsive Next.js/Supabase/Vercel landing page from Figma designs, optimized for SEO and accessibility.</li>
+              </ul>
+            </article>
 
-          <article class="entry">
-            <h3>Landing.AI</h3>
-            <p class="role">Software Engineering Intern</p>
-            <p class="meta">May to Aug 2024<br />Palo Alto, CA</p>
-            <ul>
-              <li>Automated a Python model-quantization pipeline for edge AI deployment on Qualcomm tooling.</li>
-              <li>Converted a computer vision model from FP16 to INT16 activations while preserving 98% accuracy.</li>
-            </ul>
-          </article>
-        </section>
+            <article class="entry">
+              <h3>Landing.AI</h3>
+              <p class="role">Software Engineering Intern</p>
+              <p class="meta">May to Aug 2024, Palo Alto, CA</p>
+              <ul>
+                <li>Automated a Python model-quantization pipeline for edge AI deployment on Qualcomm tooling.</li>
+                <li>Converted a computer vision model from FP16 to INT16 activations while preserving 98% accuracy.</li>
+              </ul>
+            </article>
+          </section>
 
-        <section data-hold class="section">
-          <h2>Projects</h2>
+          <section data-hold class="section">
+            <h2>Projects</h2>
 
-          <article class="entry">
-            <h3>AIRA</h3>
-            <p>Full-stack generative AI app that turns goals into an LLM-managed sprint board. Deterministic guardrails sit beneath model-graded standups so outcomes can't be gamed via prompt injection, wired to real Stripe charges triggered by model-issued accountability verdicts.</p>
-            <p class="link"><a href="https://aira1.org">aira1.org</a></p>
-            <p class="meta">Next.js, Supabase, Claude API, Stripe</p>
-          </article>
+            <article class="entry">
+              <h3>AIRA</h3>
+              <p>Full-stack generative AI app that turns goals into an LLM-managed sprint board. Deterministic guardrails sit beneath model-graded standups so outcomes can't be gamed via prompt injection, wired to real Stripe charges triggered by model-issued accountability verdicts.</p>
+              <p class="link"><a href="https://aira1.org">aira1.org</a> <span class="meta">Next.js, Supabase, Claude API, Stripe</span></p>
+            </article>
 
-          <article class="entry">
-            <h3>Niche Finder</h3>
-            <p>Chat-driven research tool for YouTube automation creators: tracks view-velocity across ~18 niches and answers "what's blowing up right now?" using an LLM with tool-calling over real snapshot data.</p>
-            <p class="link"><a href="https://github.com/benjamintian2005/niche-finder">Source</a></p>
-            <p class="meta">Next.js, AI agents</p>
-          </article>
+            <article class="entry">
+              <h3>Niche Finder</h3>
+              <p>Chat-driven research tool for YouTube automation creators: tracks view-velocity across ~18 niches and answers "what's blowing up right now?" using an LLM with tool-calling over real snapshot data.</p>
+              <p class="link"><a href="https://github.com/benjamintian2005/niche-finder">Source</a> <span class="meta">Next.js, AI agents</span></p>
+            </article>
 
-          <article class="entry">
-            <h3>AI Gartic Phone</h3>
-            <p>One Claude instance draws a word in turtle graphics; a second instance has to guess what it drew. Pictionary played by the same model against itself.</p>
-            <p class="link"><a href="https://github.com/benjamintian2005/AI-Gartic-Phone">Source</a></p>
-            <p class="meta">Python, AI agents</p>
-          </article>
+            <article class="entry">
+              <h3>AI Gartic Phone</h3>
+              <p>One Claude instance draws a word in turtle graphics; a second instance has to guess what it drew. Pictionary played by the same model against itself.</p>
+              <p class="link"><a href="https://github.com/benjamintian2005/AI-Gartic-Phone">Source</a> <span class="meta">Python, AI agents</span></p>
+            </article>
 
-          <article class="entry">
-            <h3>Stacks</h3>
-            <p>A consolidated media tracker: one place to search, rate, log, and list everything you watch, read, play, and listen to. Letterboxd + Goodreads + RateYourMusic + MyAnimeList + a games tracker, combined, with accounts, social follows, and an activity feed.</p>
-            <p class="link"><a href="https://github.com/benjamintian2005/AWS-hosted-media-portfolio">Source</a></p>
-            <p class="meta">Next.js, TypeScript</p>
-          </article>
+            <article class="entry">
+              <h3>Stacks</h3>
+              <p>A consolidated media tracker: one place to search, rate, log, and list everything you watch, read, play, and listen to. Letterboxd + Goodreads + RateYourMusic + MyAnimeList + a games tracker, combined, with accounts, social follows, and an activity feed.</p>
+              <p class="link"><a href="https://github.com/benjamintian2005/AWS-hosted-media-portfolio">Source</a> <span class="meta">Next.js, TypeScript</span></p>
+            </article>
 
-          <article class="entry">
-            <h3>YouTube Title Prediction Model</h3>
-            <p>Predicts how a YouTube title will perform, using TF-IDF text features and a ridge regression model trained on scraped video data.</p>
-            <p class="link"><a href="https://github.com/benjamintian2005/youtube-title-prediction-model">Source</a></p>
-            <p class="meta">Python, ML</p>
-          </article>
+            <article class="entry">
+              <h3>YouTube Title Prediction Model</h3>
+              <p>Predicts how a YouTube title will perform, using TF-IDF text features and a ridge regression model trained on scraped video data.</p>
+              <p class="link"><a href="https://github.com/benjamintian2005/youtube-title-prediction-model">Source</a> <span class="meta">Python, ML</span></p>
+            </article>
 
-          <article class="entry">
-            <h3>Fish Recognition</h3>
-            <p>Identifies fish species from a photo on-device, running a YOLOv5 model through PyTorch Mobile.</p>
-            <p class="link"><a href="https://23benjamint.github.io/fishapp/">Demo</a></p>
-            <p class="meta">Android, ML</p>
-          </article>
-        </section>
+            <article class="entry">
+              <h3>Fish Recognition</h3>
+              <p>Identifies fish species from a photo on-device, running a YOLOv5 model through PyTorch Mobile.</p>
+              <p class="link"><a href="https://23benjamint.github.io/fishapp/">Demo</a> <span class="meta">Android, ML</span></p>
+            </article>
+          </section>
+        </div>
 
-        <section data-hold class="section">
-          <h2>Stack</h2>
-          <dl>
-            <div class="entry">
-              <dt class="meta">Languages</dt>
-              <dd>Python, TypeScript, JavaScript, Go, Java, C, C++, SQL, HTML/CSS</dd>
-            </div>
-            <div class="entry">
-              <dt class="meta">AI and LLMs</dt>
-              <dd>LLMs, Generative AI, AI Agents, Agentic Workflows, LLM Evals, Prompt Engineering, MCP, Claude API</dd>
-            </div>
-            <div class="entry">
-              <dt class="meta">Frameworks</dt>
-              <dd>React, Next.js, Node.js, Flask, PyTorch, Tailwind CSS</dd>
-            </div>
-            <div class="entry">
-              <dt class="meta">Platforms</dt>
-              <dd>Git, Docker, CI/CD, PostgreSQL, Supabase, Vercel, REST APIs, Figma</dd>
-            </div>
-          </dl>
-        </section>
-
-        <section data-hold class="section rule">
-          <h2>Rule <span class="rule-number">30</span></h2>
-          <div class="entry">
-            <p class="meta">The pattern behind this page</p>
-            <div>
-              <p>One cell at the top started all of this. Each new cell looks at the three above it, and these eight switches decide if it turns on. The pattern has to run around everything I put in its way.</p>
-              <div class="switches" role="group" aria-label="Rule switches"></div>
-              <p>A click flips one cell, and everything that changes because of it takes that click's colors. The color that was here when you arrived came from one cell near the top, flipped at random. Reload for another.</p>
-              <div class="buttons">
-                <button type="button" class="flip">Flip one</button>
-                <button type="button" class="undo">Undo</button>
+        <div class="pair">
+          <section data-hold class="section">
+            <h2>Stack</h2>
+            <dl>
+              <div class="entry">
+                <dt class="meta">Languages</dt>
+                <dd>Python, TypeScript, JavaScript, Go, Java, C, C++, SQL, HTML/CSS</dd>
               </div>
+              <div class="entry">
+                <dt class="meta">AI and LLMs</dt>
+                <dd>LLMs, Generative AI, AI Agents, Agentic Workflows, LLM Evals, Prompt Engineering, MCP, Claude API</dd>
+              </div>
+              <div class="entry">
+                <dt class="meta">Frameworks</dt>
+                <dd>React, Next.js, Node.js, Flask, PyTorch, Tailwind CSS</dd>
+              </div>
+              <div class="entry">
+                <dt class="meta">Platforms</dt>
+                <dd>Git, Docker, CI/CD, PostgreSQL, Supabase, Vercel, REST APIs, Figma</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section data-hold class="section rule">
+            <h2>Rule <span class="rule-number">30</span></h2>
+            <p>One cell at the top started all of this. Each new cell looks at the three above it, and these eight switches decide if it turns on. The pattern has to run around everything I put in its way.</p>
+            <div class="switches" role="group" aria-label="Rule switches"></div>
+            <p>A click flips one cell, and everything that changes because of it takes that click's colors. The color that was here when you arrived came from one cell near the top, flipped at random. Reload for another.</p>
+            <div class="buttons">
+              <button type="button" class="flip">Flip one</button>
+              <button type="button" class="undo">Undo</button>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
 
       <footer data-hold>

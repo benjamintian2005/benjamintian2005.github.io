@@ -1,10 +1,7 @@
 /* the automaton, behind everything */
 .page {
-  /* The text column stops this far from the right edge, and the pattern runs
-     down what's left. On phones that's 7 cells: Rule 30 can die out in a strip
-     whose width is a multiple of 3. */
-  --channel: 42px;
-  --margin: 20px;
+  --margin: 14px; /* from a section's edge to its text */
+  --gap: 210px; /* between sections, where the pattern spreads out */
 
   position: relative;
   overflow: hidden;
@@ -41,16 +38,24 @@ footer {
   position: relative;
 }
 
-/* Every section is the same column with the same left edge. The space between
-   them is where the pattern gets across the page. */
-.section {
-  width: calc(100% - var(--channel));
-  margin-top: 210px;
-  padding: 24px 14px 28px var(--margin);
+/* On small screens the sections stack in the middle of the page, and the
+   pattern runs down both edges and closes up between them. */
+.pair {
+  display: grid;
+  row-gap: var(--gap);
+  margin-top: var(--gap);
 }
 
-header.section {
-  margin-top: 150px;
+/* half the width of a phone, so the first triangle just reaches the edges */
+header.pair {
+  row-gap: 0;
+  margin-top: min(50vw, 210px);
+}
+
+.section {
+  width: min(100% - 42px, 40rem);
+  margin: 0 auto;
+  padding: 24px var(--margin) 28px;
 }
 
 /* the capitals line up with the text below them */
@@ -60,7 +65,7 @@ h2 {
 }
 
 h1 {
-  font-size: clamp(4rem, 8vw, 7.25rem);
+  font-size: 4.25rem;
   line-height: 0.92;
 }
 
@@ -85,22 +90,26 @@ h3 {
 /* top of the page */
 .portrait {
   display: block;
-  width: 156px;
+  width: 15rem;
   height: auto;
-  margin-bottom: 20px;
 }
 
 .intro {
+  margin-top: 1.5rem;
   font-size: 1.1875rem;
   line-height: 1.4;
   font-weight: 550;
+}
+
+.hint {
+  margin-top: 12px;
 }
 
 nav {
   display: flex;
   flex-wrap: wrap;
   gap: 0 18px;
-  margin: 6px 0;
+  margin-top: 6px;
   font-weight: 650;
 }
 
@@ -112,16 +121,16 @@ nav a,
 
 /* jobs, projects and the stack */
 .role,
-.link {
+.link a {
   font-weight: 650;
+}
+
+.link a {
+  margin-right: 10px;
 }
 
 .entry h3 + p {
   margin-top: 4px;
-}
-
-.meta:first-child {
-  margin-bottom: 4px;
 }
 
 .entry ul {
@@ -137,11 +146,14 @@ dl .entry {
 }
 
 /* rule switches, at the end of the page */
+.rule h2 {
+  margin-bottom: 14px;
+}
+
 .switches {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
-  max-width: 22rem;
   margin: 16px 0;
 }
 
@@ -200,12 +212,13 @@ footer {
   justify-content: space-between;
   align-items: baseline;
   gap: 10px 40px;
-  margin-top: 210px;
-  padding: 32px var(--margin) 44px;
+  margin-top: var(--gap);
+  /* in line with the sections above */
+  padding: 32px calc(max(21px, 50vw - 20rem) + var(--margin)) 44px;
 }
 
 .email {
-  font-size: clamp(42px, 8vw, 7.25rem);
+  font-size: clamp(38px, 10.5vw, 4.25rem);
   font-stretch: 78%;
   font-weight: 750;
   letter-spacing: -0.005em;
@@ -219,53 +232,40 @@ footer {
   font-weight: 650;
 }
 
-/* From here up there's room for two columns. js/cascade.js changes cell size
-   at the same width. */
-@media (min-width: 700px) {
+/* From here up there's room for a section on either side of the pattern. */
+@media (min-width: 900px) {
   .page {
-    --channel: 14vw;
-    --margin: max(28px, 3.75vw);
+    --margin: 3.75vw;
+    --gap: 270px;
   }
 
-  .section {
-    max-width: calc(var(--margin) + 52rem);
-    margin-top: 240px;
-    padding-top: 34px;
-    padding-right: 2.5rem;
-    padding-bottom: 40px;
+  .pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: calc(44vw - 190px);
   }
 
-  header.section {
+  header.pair {
     margin-top: 0;
   }
 
-  .entry {
-    display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
-    column-gap: 2.5rem;
-  }
-
-  .entry > * {
-    grid-column: 2;
-  }
-
-  .entry > .meta,
-  .entry > .portrait {
-    grid-column: 1;
-    grid-row: 1 / span 4;
-  }
-
-  .entry > .meta,
-  .entry > h3 {
-    align-self: baseline;
-  }
-
-  .portrait {
-    width: 100%;
+  .section {
+    width: auto;
     margin: 0;
+    padding: 36px 28px 40px var(--margin);
+  }
+
+  .section:last-child {
+    padding-right: var(--margin);
+    padding-left: 28px;
+  }
+
+  h1,
+  .email {
+    font-size: 7.2vw;
   }
 
   footer {
-    margin-top: 240px;
+    padding-right: var(--margin);
+    padding-left: var(--margin);
   }
 }
