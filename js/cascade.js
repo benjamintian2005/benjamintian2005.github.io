@@ -6,22 +6,27 @@
 // flows around the words and closes up again underneath them.
 
 const PHONE = 700; // px. Narrower than this gets smaller cells and a seed on the right
+const CELL = 9; // px, up to a window 1440px wide. It grows with wider ones
+const PHONE_CELL = 6;
 const CLEAR_X = 13; // px kept clear on either side of text
 const CLEAR_Y = 9; // px kept clear above and below it
-const CHANNEL = 7; // columns at the right edge that text can never block
+const CHANNEL = 5; // columns at the right edge that text can never block
+const SPEED = 300; // px a second at the start of a print. It picks up from there
+const OPENING_Y = 180; // px down the page to the flip it opens with
 
 class Cascade {
   constructor(page, sheet) {
     this.page = page;
     this.sheet = sheet;
     this.rule = 30;
-    this.flips = []; // [row, column] of every flipped cell
+    this.flips = []; // [row, column, color] of every flipped cell
+    this.next = 1; // which color the next click gets. 0 is the opening flip
     this.opening = true; // still showing the flip the page opened with
     this.quiet = matchMedia("(prefers-reduced-motion: reduce)");
     this.frame = 0;
     const style = getComputedStyle(document.documentElement);
     this.ink = Cascade.pixel(style.getPropertyValue("--ink"));
-    this.yellow = Cascade.pixel(style.getPropertyValue("--flip"));
+    this.colors = style.getPropertyValue("--flips").trim().split(/\s+/);
   }
 
   // "#rrggbb" as the 32-bit number a canvas stores it as
@@ -37,7 +42,7 @@ class Cascade {
     const height = this.page.clientHeight;
     if (!width) return false;
     const phone = width < PHONE;
-    const cell = phone ? 4 : Math.max(6, Math.round(width / 240));
+    const cell = phone ? PHONE_CELL : Math.max(CELL, Math.round((width * CELL) / 1440));
     const cols = Math.ceil(width / cell);
     const rows = Math.ceil(height / cell);
     const held = new Uint8Array(cols * rows);
@@ -72,7 +77,7 @@ class Cascade {
     if (this.opening) {
       this.flips = this.openingFlip();
     } else if (old && old.cols !== cols) {
-      this.flips = this.flips.map(([y, x]) => [y, Math.floor((x * cols) / old.cols)]);
+      this.flips = this.flips.map(([y, x, color]) => [y, Math.floor((x * cols) / old.cols), color]);
     }
     if (this.sheet.width !== cols || this.sheet.height !== rows) {
       this.sheet.width = cols;
@@ -104,7 +109,7 @@ class Cascade {
       }
       // On a phone a block can land on every live cell at once, which would
       // leave the rest of the page blank. Start again from one cell beside it.
-      if (smothered && !alive && !held[here + cols - 4]) cells[here + cols - 4] = 1;
+      if (smothered && !alive && !held[here + cols - 3]) cells[here + cols - 3] = 1;
       for (const x of flipped.get(y) || []) {
         if (x < cols && !held[here + x]) cells[here + x] ^= 1;
       }
@@ -115,16 +120,16 @@ class Cascade {
   // The flip the page opens with. A change can run into text and die, and where
   // that happens depends on the size of the window, so try the cells along one
   // row. The best one gets most of the way down the page and stays a thread of
-  // yellow (about 6% of the cells) instead of a flood.
+  // color (about 6% of the cells) instead of a flood.
   openingFlip() {
-    const { cols, held, phone } = this.grid;
+    const { cell, cols, held, phone } = this.grid;
     const plain = this.grow([]);
-    const y = 30;
+    const y = Math.round(OPENING_Y / cell);
     // the good ones are near the middle, or on phones to the right of the name
     const [from, to] = phone ? [0.5, 1] : [0.36, 0.72];
     let best = [];
     let top = -Infinity;
-    for (let x = Math.floor(cols * from); x < cols * to; x += 2) {
+    for (let x = Math.floor(cols * from); x < cols * to; x++) {
       if (held[y * cols + x]) continue;
       const cells = this.grow([[y, x]]);
       let changed = 0;
@@ -138,20 +143,28 @@ class Cascade {
       const score = reach - 3 * Math.abs(changed / cells.length - 0.06);
       if (score > top) {
         top = score;
-        best = [[y, x]];
+        best = [[y, x, 0]];
       }
     }
     return best;
   }
 
-  // Yellow is every cell that differs from the run where nothing was flipped.
+  // Run it again for every flip, one more each time. Whatever a flip changed
+  // from the run before it gets that flip's color, over any color already there.
   render() {
-    const plain = this.grow([]);
-    this.cells = this.flips.length ? this.grow(this.flips) : plain;
-    this.pixels = new Uint32Array(plain.length);
-    for (let i = 0; i < plain.length; i++) {
-      if (this.cells[i] !== plain[i]) this.pixels[i] = this.yellow;
-      else if (plain[i]) this.pixels[i] = this.ink;
+    let before = this.grow([]);
+    this.pixels = new Uint32Array(before.length);
+    this.flips.forEach(([, , color], n) => {
+      const after = this.grow(this.flips.slice(0, n + 1));
+      const pixel = Cascade.pixel(this.colors[color]);
+      for (let i = 0; i < after.length; i++) {
+        if (after[i] !== before[i]) this.pixels[i] = pixel;
+      }
+      before = after;
+    });
+    this.cells = before;
+    for (let i = 0; i < before.length; i++) {
+      if (before[i] && !this.pixels[i]) this.pixels[i] = this.ink;
     }
   }
 
@@ -162,7 +175,8 @@ class Cascade {
     this.sheet.getContext("2d").putImageData(new ImageData(bytes, cols, to - from), 0, from);
   }
 
-  // Print the rows in order from this one down, picking up speed.
+  // Print the rows in order from this one down, slowly at first so you can
+  // watch it work. If the reader scrolls past the printing, it catches up.
   print(from) {
     cancelAnimationFrame(this.frame);
     this.frame = 0;
@@ -173,13 +187,20 @@ class Cascade {
     }
     this.draw(0, from);
     this.printed = from;
-    const start = performance.now();
+    let start = performance.now();
+    let base = from;
     const next = (now) => {
+      const { cell, rows } = this.grid;
+      const top = Math.min(rows, Math.floor(-this.page.getBoundingClientRect().top / cell));
+      if (top > this.printed) {
+        base = top;
+        start = now;
+      }
       const t = Math.max(0, now - start) / 1000;
-      const to = Math.min(this.grid.rows, Math.floor(from + 130 * t + 520 * t * t));
+      const to = Math.min(rows, Math.floor(base + (SPEED * t + (SPEED / 3) * t * t) / cell));
       this.draw(this.printed, to);
       this.printed = Math.max(this.printed, to);
-      this.frame = this.printed < this.grid.rows ? requestAnimationFrame(next) : 0;
+      this.frame = this.printed < rows ? requestAnimationFrame(next) : 0;
     };
     this.frame = requestAnimationFrame(next);
   }
@@ -205,7 +226,8 @@ class Cascade {
 
   flip(at) {
     this.opening = false;
-    this.flips.push(at);
+    this.flips.push([...at, this.next]);
+    this.next = (this.next + 1) % this.colors.length;
     this.print(at[0]);
   }
 

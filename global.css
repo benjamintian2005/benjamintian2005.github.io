@@ -7,10 +7,13 @@
 :root {
   color-scheme: light;
 
-  /* js/cascade.js reads --ink and --flip, so they need to stay #rrggbb */
+  /* js/cascade.js reads --ink and --flips, so they need to stay #rrggbb */
   --ink: #111111;
   --paper: #ffffff;
-  --flip: #f2b01e;
+
+  /* One color per click, in this order, then round again. The first is the
+     flip the page opens with. Neighbors are far apart so each click stands out. */
+  --flips: #f2b01e #2f6bff #ff4b2b #00a95c #ff5fb8 #7a4de0;
   --link-hover: #8a5a00;
 
   --font: Archivo, "Helvetica Neue", Arial, sans-serif;

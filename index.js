@@ -1,17 +1,13 @@
-// Connects the page to the automaton (js/cascade.js) and the small Game of
-// Life worlds above the projects (js/life.js).
+// Connects the page to the automaton in js/cascade.js.
 (function () {
   const page = document.querySelector(".page");
   const pointer = page.querySelector(".pointer");
   const cascade = new Cascade(page, page.querySelector(".sheet"));
-  const scenes = [...page.querySelectorAll("[data-life]")].map(
-    (canvas) => new Scene(canvas, cascade.ink)
-  );
 
+  // the square under the mouse is one cell, in the color the next click will be
   function fit() {
-    const { cell } = cascade.grid;
-    pointer.style.width = pointer.style.height = cell + "px";
-    scenes.forEach((scene) => scene.fit(cell));
+    pointer.style.width = pointer.style.height = cascade.grid.cell + "px";
+    pointer.style.background = cascade.colors[cascade.next];
   }
 
   function refresh() {
@@ -46,12 +42,17 @@
   }
 
   // flipping cells
-  page.querySelector(".flip").addEventListener("click", () => cascade.flipSomewhere());
+  page.querySelector(".flip").addEventListener("click", () => {
+    cascade.flipSomewhere();
+    fit();
+  });
   page.querySelector(".undo").addEventListener("click", () => cascade.undo());
   page.addEventListener("click", (event) => {
     if (event.target.closest("a, button") || String(getSelection())) return;
     const at = cascade.at(event);
-    if (at) cascade.flip(at);
+    if (!at) return;
+    cascade.flip(at);
+    fit();
   });
   page.addEventListener("pointermove", (event) => {
     if (event.pointerType === "touch") return;
@@ -64,27 +65,6 @@
   page.addEventListener("pointerleave", () => {
     pointer.style.visibility = "hidden";
   });
-
-  // Game of Life motion
-  const motion = page.querySelector(".motion");
-  let running;
-  function setRunning(on) {
-    running = on;
-    motion.textContent = on ? "Pause motion" : "Start motion";
-  }
-  motion.addEventListener("click", () => setRunning(!running));
-  cascade.quiet.addEventListener("change", () => setRunning(!cascade.quiet.matches));
-  setRunning(!cascade.quiet.matches);
-
-  const seen = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      scenes.find((scene) => scene.canvas === entry.target).visible = entry.isIntersecting;
-    });
-  });
-  scenes.forEach((scene) => seen.observe(scene.canvas));
-  setInterval(() => {
-    if (running) scenes.filter((scene) => scene.visible).forEach((scene) => scene.step());
-  }, 125);
 
   cascade.measure();
   fit();

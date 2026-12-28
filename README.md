@@ -6,9 +6,9 @@ A single page of experience and projects, scattered through one cellular automat
 
 ## How the pattern works
 
-Each row of cells is worked out from the row above it, starting from a single cell (Rule 30 by default). Cells under text are held off, so the pattern flows around the words and closes up again underneath. The page runs it twice, once with a cell flipped and once without, and paints every cell that differs yellow.
+Each row of cells is worked out from the row above it, starting from a single cell (Rule 30 by default). Cells under text are held off, so the pattern flows around the words and closes up again underneath. Clicking flips one cell. The page runs the pattern again with that flip, and paints every cell that came out different in the color of that click. It opens with one cell already flipped, in yellow.
 
-The small pattern above each project is Conway's Game of Life.
+The colors are `--flips` in `global.css`. Cell size and print speed are near the top of `js/cascade.js`.
 
 ## Stack
 
@@ -17,9 +17,8 @@ Plain HTML/CSS/JS — no build step, no framework. Deploys as-is via GitHub Page
 - `index.html` — page structure and all the content
 - `global.css` — reset, colors and type
 - `index.css` — layout and components
-- `index.js` — connects the page to the two scripts below
+- `index.js` — connects the page to the automaton
 - `js/cascade.js` — the automaton behind the page
-- `js/life.js` — the Game of Life and the scene above each project
 
 ## Adding a job or project
 
@@ -29,8 +28,6 @@ Copy an `<article class="block">` in `index.html` and change its text. The patte
 - `--w` is the width in px, and `--x` is the position from 0 (left) to 1 (right)
 - `--down` is the space above, in px
 - `--up`, with the class `lift`, tucks the block up beside the one before it by that many px when the window is wide enough
-
-A new project's canvas needs a `data-life` name that matches a scene in `js/life.js`.
 
 ## Running locally
 
