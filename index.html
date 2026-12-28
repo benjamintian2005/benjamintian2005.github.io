@@ -37,6 +37,7 @@
         role="img"
         aria-label="A cellular automaton that starts from one cell at the top and runs down the whole page, flowing around the text"
       ></canvas>
+      <canvas class="ghost" aria-hidden="true"></canvas>
       <span class="pointer" aria-hidden="true"></span>
 
       <main class="content">
@@ -172,7 +173,7 @@
           <h2 data-hold>Rule <span class="rule-number">30</span></h2>
           <p data-hold>One cell at the top started all of this. Each new cell looks at the three above it, and these eight switches decide if it turns on. The pattern has to run around everything I put in its way.</p>
           <div data-hold="box" class="switches" role="group" aria-label="Rule switches"></div>
-          <p data-hold>A click flips one cell, and everything that changes because of it takes the color of that click. The yellow was here when you arrived: one cell near the top, already flipped.</p>
+          <p data-hold>A click flips one cell, and everything that changes because of it takes that click's colors. The color that was here when you arrived came from one cell near the top, flipped at random. Reload for another.</p>
           <div data-hold="box" class="buttons">
             <button type="button" class="flip">Flip one</button>
             <button type="button" class="undo">Undo</button>

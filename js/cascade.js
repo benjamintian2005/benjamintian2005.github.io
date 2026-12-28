@@ -12,6 +12,9 @@ const CLEAR_X = 13; // px kept clear on either side of text
 const CLEAR_Y = 9; // px kept clear above and below it
 const CHANNEL = 5; // columns at the right edge that text can never block
 const SPEED = 300; // px a second at the start of a print. It picks up from there
+const STRETCH = 700; // px a click runs down the page for each color it goes through
+const SPRAY = 7; // rows of random color at the front of a print
+const GHOST = 14; // rows of the preview under the mouse
 const OPENING_Y = 180; // px down the page to the flip it opens with
 
 class Cascade {
@@ -19,20 +22,55 @@ class Cascade {
     this.page = page;
     this.sheet = sheet;
     this.rule = 30;
-    this.flips = []; // [row, column, color] of every flipped cell
-    this.next = 1; // which color the next click gets. 0 is the opening flip
+    this.flips = []; // [row, column, colors] of every flipped cell
     this.opening = true; // still showing the flip the page opened with
+    this.luck = Math.random(); // picks the opening flip, new on every visit
     this.quiet = matchMedia("(prefers-reduced-motion: reduce)");
     this.frame = 0;
     const style = getComputedStyle(document.documentElement);
     this.ink = Cascade.pixel(style.getPropertyValue("--ink"));
-    this.colors = style.getPropertyValue("--flips").trim().split(/\s+/);
+    this.inks = style.getPropertyValue("--inks").trim().split(/\s+/).map(Cascade.pixel);
+    this.first = this.mix(); // the opening flip's colors
+    this.next = this.mix(); // the next click's
   }
 
   // "#rrggbb" as the 32-bit number a canvas stores it as
   static pixel(hex) {
     const n = parseInt(hex.trim().slice(1), 16);
     return ((255 << 24) | ((n & 255) << 16) | (((n >> 8) & 255) << 8) | (n >> 16)) >>> 0;
+  }
+
+  // A number from 0 to 1 that looks random but is always the same for the same
+  // cell, so colors stay put when the page is redrawn.
+  static noise(x, y, seed) {
+    let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + seed) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
+  // The colors one click goes through on its way down. Each is random, but at
+  // least a fifth of the way round the color wheel from the one before it, and
+  // the first is that far from the start of the last click.
+  mix() {
+    const count = this.inks.length;
+    const inks = [];
+    let last = this.last;
+    while (inks.length < 12) {
+      const pick = Math.floor(Math.random() * count);
+      const gap = Math.abs(pick - last);
+      if (Math.min(gap, count - gap) < count / 5) continue;
+      inks.push(this.inks[pick]);
+      if (inks.length === 1) this.last = pick;
+      last = pick;
+    }
+    return { inks, seed: Math.floor(Math.random() * 1e9) };
+  }
+
+  // One color dissolves into the next, cell by cell. down is px below the flip.
+  color({ inks, seed }, x, y, down) {
+    const step = Math.floor(down / STRETCH);
+    const mixed = Math.max(0, (down / STRETCH - step - 0.35) / 0.65);
+    return inks[(Cascade.noise(x, y, seed) < mixed ? step + 1 : step) % inks.length];
   }
 
   // Read where the words sit and mark the cells under them as held.
@@ -77,7 +115,7 @@ class Cascade {
     if (this.opening) {
       this.flips = this.openingFlip();
     } else if (old && old.cols !== cols) {
-      this.flips = this.flips.map(([y, x, color]) => [y, Math.floor((x * cols) / old.cols), color]);
+      this.flips = this.flips.map(([y, x, colors]) => [y, Math.floor((x * cols) / old.cols), colors]);
     }
     if (this.sheet.width !== cols || this.sheet.height !== rows) {
       this.sheet.width = cols;
@@ -119,16 +157,15 @@ class Cascade {
 
   // The flip the page opens with. A change can run into text and die, and where
   // that happens depends on the size of the window, so try the cells along one
-  // row. The best one gets most of the way down the page and stays a thread of
-  // color (about 6% of the cells) instead of a flood.
+  // row. The best ones get most of the way down the page and stay a thread of
+  // color (about 6% of the cells) instead of a flood. Luck picks one of those.
   openingFlip() {
     const { cell, cols, held, phone } = this.grid;
     const plain = this.grow([]);
     const y = Math.round(OPENING_Y / cell);
     // the good ones are near the middle, or on phones to the right of the name
     const [from, to] = phone ? [0.5, 1] : [0.36, 0.72];
-    let best = [];
-    let top = -Infinity;
+    const found = [];
     for (let x = Math.floor(cols * from); x < cols * to; x++) {
       if (held[y * cols + x]) continue;
       const cells = this.grow([[y, x]]);
@@ -141,24 +178,25 @@ class Cascade {
       }
       const reach = Math.min(0.8, last / cells.length);
       const score = reach - 3 * Math.abs(changed / cells.length - 0.06);
-      if (score > top) {
-        top = score;
-        best = [[y, x, 0]];
-      }
+      found.push([score, x]);
     }
-    return best;
+    found.sort((a, b) => b[0] - a[0]);
+    const good = found.filter(([score]) => score > found[0][0] - 0.06);
+    return good.length ? [[y, good[Math.floor(this.luck * good.length)][1], this.first]] : [];
   }
 
   // Run it again for every flip, one more each time. Whatever a flip changed
-  // from the run before it gets that flip's color, over any color already there.
+  // from the run before it gets that flip's colors, over any already there.
   render() {
     let before = this.grow([]);
     this.pixels = new Uint32Array(before.length);
-    this.flips.forEach(([, , color], n) => {
+    const { cell, cols } = this.grid;
+    this.flips.forEach(([top, , colors], n) => {
       const after = this.grow(this.flips.slice(0, n + 1));
-      const pixel = Cascade.pixel(this.colors[color]);
-      for (let i = 0; i < after.length; i++) {
-        if (after[i] !== before[i]) this.pixels[i] = pixel;
+      for (let i = top * cols; i < after.length; i++) {
+        if (after[i] === before[i]) continue;
+        const y = Math.floor(i / cols);
+        this.pixels[i] = this.color(colors, i % cols, y, (y - top) * cell);
       }
       before = after;
     });
@@ -168,11 +206,24 @@ class Cascade {
     }
   }
 
-  draw(from, to) {
+  draw(from, to, pixels = this.pixels.subarray(from * this.grid.cols, to * this.grid.cols)) {
     if (to <= from) return;
+    const bytes = new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.byteLength);
+    const image = new ImageData(bytes, this.grid.cols, to - from);
+    this.sheet.getContext("2d").putImageData(image, 0, from);
+  }
+
+  // The front of a print: every cell about to change shows up in a random color
+  // first. old is what the page looked like before.
+  spray(from, to, old) {
     const { cols } = this.grid;
-    const bytes = new Uint8ClampedArray(this.pixels.buffer, from * cols * 4, (to - from) * cols * 4);
-    this.sheet.getContext("2d").putImageData(new ImageData(bytes, cols, to - from), 0, from);
+    const pixels = this.pixels.slice(from * cols, to * cols);
+    for (let i = 0; i < pixels.length; i++) {
+      const at = from * cols + i;
+      if (!pixels[i] || pixels[i] === old[at]) continue;
+      pixels[i] = this.inks[Math.floor(Cascade.noise(i % cols, at, 1) * this.inks.length)];
+    }
+    this.draw(from, to, pixels);
   }
 
   // Print the rows in order from this one down, slowly at first so you can
@@ -180,6 +231,7 @@ class Cascade {
   print(from) {
     cancelAnimationFrame(this.frame);
     this.frame = 0;
+    const old = this.pixels || [];
     this.render();
     if (this.quiet.matches || document.hidden) {
       this.draw(0, this.grid.rows);
@@ -189,18 +241,21 @@ class Cascade {
     this.printed = from;
     let start = performance.now();
     let base = from;
+    let front = from;
     const next = (now) => {
       const { cell, rows } = this.grid;
       const top = Math.min(rows, Math.floor(-this.page.getBoundingClientRect().top / cell));
-      if (top > this.printed) {
+      if (top > front) {
         base = top;
         start = now;
       }
       const t = Math.max(0, now - start) / 1000;
-      const to = Math.min(rows, Math.floor(base + (SPEED * t + (SPEED / 3) * t * t) / cell));
-      this.draw(this.printed, to);
-      this.printed = Math.max(this.printed, to);
-      this.frame = this.printed < rows ? requestAnimationFrame(next) : 0;
+      front = Math.max(front, Math.floor(base + (SPEED * t + (SPEED / 3) * t * t) / cell));
+      const done = Math.min(rows, Math.max(this.printed, front - SPRAY));
+      this.draw(this.printed, done);
+      this.spray(done, Math.min(rows, front), old);
+      this.printed = done;
+      this.frame = done < rows ? requestAnimationFrame(next) : 0;
     };
     this.frame = requestAnimationFrame(next);
   }
@@ -224,10 +279,43 @@ class Cascade {
     return [y, x];
   }
 
+  // The first few rows a flip here would change, fading out, in the color the
+  // next click will be. Drawn on its own small canvas that follows the mouse.
+  preview([top, middle], canvas) {
+    const { cols, rows, held } = this.grid;
+    const width = 2 * GHOST + 1;
+    const left = middle - GHOST;
+    const column = (x) => (left + x + cols) % cols;
+    const pixels = new Uint32Array(width * GHOST);
+    let row = Array.from({ length: width + 2 }, (_, x) => this.cells[top * cols + column(x - 1)]);
+    row[GHOST + 1] ^= 1;
+    for (let d = 0; d < GHOST && top + d < rows; d++) {
+      const y = top + d;
+      for (let x = 0; x < width; x++) {
+        if (row[x + 1] === this.cells[y * cols + column(x)]) continue;
+        if (Cascade.noise(x, d, this.next.seed) > d / GHOST) pixels[d * width + x] = this.next.inks[0];
+      }
+      if (y + 1 >= rows) break;
+      const below = (y + 1) * cols;
+      const flipped = new Set(this.flips.filter((f) => f[0] === y + 1).map((f) => f[1]));
+      row = row.map((_, x) => {
+        const c = column(x - 1);
+        if (x === 0 || x === width + 1) return this.cells[below + c];
+        if (held[below + c]) return 0;
+        return ((this.rule >> (row[x - 1] * 4 + row[x] * 2 + row[x + 1])) & 1) ^ (flipped.has(c) ? 1 : 0);
+      });
+    }
+    canvas.width = width;
+    canvas.height = GHOST;
+    const image = new ImageData(new Uint8ClampedArray(pixels.buffer), width, GHOST);
+    canvas.getContext("2d").putImageData(image, 0, 0);
+    return left;
+  }
+
   flip(at) {
     this.opening = false;
     this.flips.push([...at, this.next]);
-    this.next = (this.next + 1) % this.colors.length;
+    this.next = this.mix();
     this.print(at[0]);
   }
 
