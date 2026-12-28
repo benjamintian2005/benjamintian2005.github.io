@@ -286,8 +286,22 @@ footer .email {
     flex-direction: row;
   }
 
+  /* Three across, on six columns so that a last row of one or two boxes can
+     sit in the middle. */
   .three {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .three > * {
+    grid-column: span 2;
+  }
+
+  .three > :nth-child(3n + 1):nth-last-child(2) {
+    grid-column: 2 / span 2;
+  }
+
+  .three > :nth-child(3n + 1):last-child {
+    grid-column: 3 / span 2;
   }
 
   .four {
