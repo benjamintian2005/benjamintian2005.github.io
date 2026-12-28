@@ -31,6 +31,7 @@ footer {
   padding: 12px 14px;
   font-size: 0.9375rem;
   line-height: 1.42;
+  text-wrap: pretty; /* no single words on the last line */
 }
 
 /* The triangle is as wide as twice its height, so the top of the page is
@@ -105,8 +106,9 @@ h1.box {
 
 .portrait {
   display: block;
-  width: 8.75rem;
+  width: 9.25rem;
   height: auto;
+  padding: 6px; /* white all round, or the dark jacket runs into the pattern */
 }
 
 .intro {
@@ -128,6 +130,24 @@ footer .box {
   font-weight: 650;
 }
 
+/* black between two white rings, to show up on light and dark patterns alike */
+a.box:focus-visible,
+.slider:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 9px var(--paper);
+}
+
+.slider input:focus-visible {
+  outline: 0;
+}
+
+a.box:hover {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--paper);
+}
+
 /* sections */
 section {
   display: grid;
@@ -144,6 +164,7 @@ h2.box {
 
 h3 {
   font-size: 1.3125rem;
+  text-wrap: balance;
 }
 
 .grid {
@@ -175,9 +196,13 @@ dt {
   list-style: square;
 }
 
+.link {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
 .link a {
-  display: inline-block;
-  margin-right: 8px;
   padding: 8px 0 4px;
 }
 
@@ -197,6 +222,10 @@ dt {
   background: none;
   border: 1px solid #8f8f8f;
   cursor: pointer;
+}
+
+.switches button:hover {
+  border-color: var(--ink);
 }
 
 .switches i {

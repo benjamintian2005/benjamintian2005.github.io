@@ -12,8 +12,6 @@
   --paper: #ffffff;
   --quiet: #595959;
 
-  --link-hover: #8a5a00;
-
   --font: Archivo, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -59,7 +57,7 @@ a {
 }
 
 a:hover {
-  color: var(--link-hover);
+  text-decoration-thickness: 2px;
 }
 
 :focus-visible {
