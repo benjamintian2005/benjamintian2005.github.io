@@ -60,6 +60,11 @@ class Cascade {
         cells[here + x] = (this.rule >> (left * 4 + cells[above + x] * 2 + right)) & 1;
       }
     }
+    // Some rules turn an empty page black (000 and 111 both turn a cell on). Show
+    // their first row the other way round, or it's a white line across the top.
+    if ((this.rule & 0b10000001) === 0b10000001) {
+      for (let x = 0; x < cols; x++) cells[x] ^= 1;
+    }
     this.pixels = Uint32Array.from(cells, (on) => (on ? this.ink : 0));
   }
 
