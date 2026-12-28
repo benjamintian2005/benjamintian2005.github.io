@@ -10,6 +10,7 @@
   /* js/cascade.js reads --ink and --inks, so they need to stay #rrggbb */
   --ink: #111111;
   --paper: #ffffff;
+  --quiet: #595959;
 
   /* The colors clicks are made of, picked at random. Keep them in order around
      the color wheel: that's how the script picks ones that stand apart. */
@@ -23,6 +24,8 @@
 }
 
 html {
+  /* 16px up to a window 1440px wide, then it grows along with the cells */
+  font-size: clamp(100%, 0.6vw + 7.4px, 150%);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -31,7 +34,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -43,11 +46,6 @@ h3 {
   font-weight: 750;
   letter-spacing: -0.005em;
   line-height: 1.05;
-}
-
-h2,
-h3 {
-  font-size: 34px;
 }
 
 p,

@@ -2,20 +2,18 @@
 //
 // It's one-dimensional: each row is worked out from the row above it, so the
 // page is the history of a single line of cells and scrolling down is going
-// forward in time. Cells under text are held off, which is why the pattern
-// flows around the words and closes up again underneath them.
+// forward in time. Cells under a block of text are held off, which is why the
+// pattern flows around the sections and starts to close up underneath them.
 
-const PHONE = 700; // px. Narrower than this gets smaller cells and a seed on the right
+const PHONE = 700; // px. Narrower than this gets smaller cells
 const CELL = 9; // px, up to a window 1440px wide. It grows with wider ones
 const PHONE_CELL = 6;
-const CLEAR_X = 13; // px kept clear on either side of text
-const CLEAR_Y = 9; // px kept clear above and below it
-const CHANNEL = 5; // columns at the right edge that text can never block
 const SPEED = 300; // px a second at the start of a print. It picks up from there
 const STRETCH = 700; // px a click runs down the page for each color it goes through
 const SPRAY = 7; // rows of random color at the front of a print
 const GHOST = 14; // rows of the preview under the mouse
 const OPENING_Y = 180; // px down the page to the flip it opens with
+const OPENING_ROWS = 10; // rows it can land in
 
 class Cascade {
   constructor(page, sheet) {
@@ -73,45 +71,33 @@ class Cascade {
     return inks[(Cascade.noise(x, y, seed) < mixed ? step + 1 : step) % inks.length];
   }
 
-  // Read where the words sit and mark the cells under them as held.
+  // Read where the sections sit and mark the cells under them as held.
   // Returns false when nothing moved.
   measure() {
     const width = this.page.clientWidth;
     const height = this.page.clientHeight;
     if (!width) return false;
-    const phone = width < PHONE;
-    const cell = phone ? PHONE_CELL : Math.max(CELL, Math.round((width * CELL) / 1440));
+    const cell = width < PHONE ? PHONE_CELL : Math.max(CELL, Math.round((width * CELL) / 1440));
     const cols = Math.ceil(width / cell);
     const rows = Math.ceil(height / cell);
     const held = new Uint8Array(cols * rows);
     const origin = this.page.getBoundingClientRect();
-    const range = document.createRange();
 
     this.page.querySelectorAll("[data-hold]").forEach((el) => {
-      let rects = [el.getBoundingClientRect()];
-      if (el.dataset.hold !== "box") {
-        range.selectNodeContents(el);
-        rects = range.getClientRects();
-      }
-      for (const r of rects) {
-        if (!r.width) continue;
-        let left = Math.max(0, Math.floor((r.left - origin.left - CLEAR_X) / cell));
-        let right = Math.min(cols, Math.ceil((r.right - origin.left + CLEAR_X) / cell));
-        const top = Math.max(0, Math.floor((r.top - origin.top - CLEAR_Y) / cell));
-        const bottom = Math.min(rows, Math.ceil((r.bottom - origin.top + CLEAR_Y) / cell));
-        if (left < 4) left = 0; // no slivers down the left edge
-        // a row that's blocked all the way across would end the pattern there,
-        // so only the footer is allowed to do it
-        if (!("end" in el.dataset)) right = Math.min(right, cols - CHANNEL);
-        for (let y = top; y < bottom; y++) held.fill(1, y * cols + left, y * cols + right);
-      }
+      const r = el.getBoundingClientRect();
+      const left = Math.max(0, Math.floor((r.left - origin.left) / cell));
+      const right = Math.min(cols, Math.ceil((r.right - origin.left) / cell));
+      const top = Math.max(0, Math.floor((r.top - origin.top) / cell));
+      const bottom = Math.min(rows, Math.ceil((r.bottom - origin.top) / cell));
+      for (let y = top; y < bottom; y++) held.fill(1, y * cols + left, y * cols + right);
     });
 
     const old = this.grid;
     if (old && old.cols === cols && old.rows === rows && held.every((v, i) => v === old.held[i])) {
       return false;
     }
-    this.grid = { cell, cols, rows, held, phone };
+    this.grid = { cell, cols, rows, held };
+    this.neighbors();
     if (this.opening) {
       this.flips = this.openingFlip();
     } else if (old && old.cols !== cols) {
@@ -126,28 +112,60 @@ class Cascade {
     return true;
   }
 
-  // Run the rule from the top of the page to the bottom.
+  // For every cell, the columns of its neighbors on the left and right. The
+  // page wraps at the sides, and beside a section the neighbor is the next open
+  // cell past it. Against a plain wall the pattern would settle into stripes.
+  neighbors() {
+    const { cols, rows, held } = this.grid;
+    const left = new Int16Array(cols * rows);
+    const right = new Int16Array(cols * rows);
+    for (let y = 0; y < rows; y++) {
+      const here = y * cols;
+      for (let x = 0; x < cols; x++) {
+        let l = (x + cols - 1) % cols;
+        let r = (x + 1) % cols;
+        if (!held[here + x]) {
+          while (held[here + l]) l = (l + cols - 1) % cols;
+          while (held[here + r]) r = (r + 1) % cols;
+        }
+        left[here + x] = l;
+        right[here + x] = r;
+      }
+    }
+    Object.assign(this.grid, { left, right });
+  }
+
+  // Run the rule from the top of the page to the bottom, starting from one cell
+  // in the middle of whatever the text leaves open.
   grow(flips) {
-    const { cols, rows, held, phone } = this.grid;
+    const { cols, rows, held } = this.grid;
     const cells = new Uint8Array(cols * rows);
+    cells[Math.floor((held.indexOf(0) + cols) / 2)] = 1;
+    return this.run(cells, flips, 1, rows);
+  }
+
+  // Work out some of the rows, each from the one above it.
+  run(cells, flips, from, to) {
+    const { cols, held, left, right } = this.grid;
     const flipped = new Map();
     flips.forEach(([y, x]) => flipped.set(y, [...(flipped.get(y) || []), x]));
-    cells[Math.floor(cols * (phone ? 0.97 : 0.5))] = 1;
-    for (let y = 0; y < rows; y++) {
+    for (let y = from; y < to; y++) {
       const here = y * cols;
       const above = here - cols;
       let alive = 0;
-      let smothered = 0;
-      for (let x = 0; y > 0 && x < cols; x++) {
-        const left = cells[above + (x > 0 ? x - 1 : cols - 1)];
-        const right = cells[above + (x < cols - 1 ? x + 1 : 0)];
-        if (!((this.rule >> (left * 4 + cells[above + x] * 2 + right)) & 1)) continue;
-        if (held[here + x]) smothered = 1;
-        else cells[here + x] = alive = 1;
+      for (let x = 0; x < cols; x++) {
+        if (held[here + x]) continue;
+        const l = cells[above + left[above + x]];
+        const r = cells[above + right[above + x]];
+        cells[here + x] = (this.rule >> (l * 4 + cells[above + x] * 2 + r)) & 1;
+        alive |= cells[here + x];
       }
-      // On a phone a block can land on every live cell at once, which would
-      // leave the rest of the page blank. Start again from one cell beside it.
-      if (smothered && !alive && !held[here + cols - 3]) cells[here + cols - 3] = 1;
+      // A section can cover every live cell at once, and in a narrow strip they
+      // can all switch off together. Either would leave the rest of the page
+      // blank, so start again from one cell beside the section, as long as this
+      // is a rule that one cell can survive (001, 010 or 100 turns a cell on).
+      const beside = here + cols - 3;
+      if (!alive && held[here] && !held[beside] && this.rule & 0b10110) cells[beside] = 1;
       for (const x of flipped.get(y) || []) {
         if (x < cols && !held[here + x]) cells[here + x] ^= 1;
       }
@@ -155,34 +173,30 @@ class Cascade {
     return cells;
   }
 
-  // The flip the page opens with. A change can run into text and die, and where
-  // that happens depends on the size of the window, so try the cells along one
-  // row. The best ones get most of the way down the page and stay a thread of
-  // color (about 6% of the cells) instead of a flood. Luck picks one of those.
+  // The flip the page opens with. Luck picks an open cell from a few rows near
+  // the top. Some changes die out early, and which ones depends on the size of
+  // the window, so move along until one gets most of the way down the page.
   openingFlip() {
-    const { cell, cols, held, phone } = this.grid;
+    const { cell, cols, held } = this.grid;
     const plain = this.grow([]);
-    const y = Math.round(OPENING_Y / cell);
-    // the good ones are near the middle, or on phones to the right of the name
-    const [from, to] = phone ? [0.5, 1] : [0.36, 0.72];
-    const found = [];
-    for (let x = Math.floor(cols * from); x < cols * to; x++) {
-      if (held[y * cols + x]) continue;
-      const cells = this.grow([[y, x]]);
-      let changed = 0;
-      let last = 0;
-      for (let i = y * cols; i < cells.length; i++) {
-        if (cells[i] === plain[i]) continue;
-        changed++;
-        last = i;
-      }
-      const reach = Math.min(0.8, last / cells.length);
-      const score = reach - 3 * Math.abs(changed / cells.length - 0.06);
-      found.push([score, x]);
+    const top = Math.round(OPENING_Y / cell);
+    const open = [];
+    for (let at = top * cols; at < (top + OPENING_ROWS) * cols; at++) {
+      if (held[at] === 0) open.push([Math.floor(at / cols), at % cols]);
     }
-    found.sort((a, b) => b[0] - a[0]);
-    const good = found.filter(([score]) => score > found[0][0] - 0.06);
-    return good.length ? [[y, good[Math.floor(this.luck * good.length)][1], this.first]] : [];
+    const start = Math.floor(this.luck * open.length);
+    let best = [];
+    let furthest = 0;
+    for (let n = 0; n < open.length && furthest < 0.8; n++) {
+      const [y, x] = open[(start + n) % open.length];
+      const cells = this.grow([[y, x]]);
+      let last = cells.length - 1;
+      while (last > 0 && cells[last] === plain[last]) last--;
+      if (last / cells.length <= furthest) continue;
+      furthest = last / cells.length;
+      best = [[y, x, this.first]];
+    }
+    return best;
   }
 
   // Run it again for every flip, one more each time. Whatever a flip changed
@@ -281,35 +295,22 @@ class Cascade {
 
   // The first few rows a flip here would change, fading out, in the color the
   // next click will be. Drawn on its own small canvas that follows the mouse.
-  preview([top, middle], canvas) {
-    const { cols, rows, held } = this.grid;
-    const width = 2 * GHOST + 1;
-    const left = middle - GHOST;
-    const column = (x) => (left + x + cols) % cols;
-    const pixels = new Uint32Array(width * GHOST);
-    let row = Array.from({ length: width + 2 }, (_, x) => this.cells[top * cols + column(x - 1)]);
-    row[GHOST + 1] ^= 1;
-    for (let d = 0; d < GHOST && top + d < rows; d++) {
-      const y = top + d;
-      for (let x = 0; x < width; x++) {
-        if (row[x + 1] === this.cells[y * cols + column(x)]) continue;
-        if (Cascade.noise(x, d, this.next.seed) > d / GHOST) pixels[d * width + x] = this.next.inks[0];
+  preview([top, x], canvas) {
+    const { cols, rows } = this.grid;
+    const end = Math.min(rows, top + GHOST);
+    const after = this.run(this.cells.slice(), [...this.flips, [top, x]], top, end);
+    const pixels = new Uint32Array(cols * GHOST);
+    for (let i = top * cols; i < end * cols; i++) {
+      if (after[i] === this.cells[i]) continue;
+      const down = Math.floor(i / cols) - top;
+      if (Cascade.noise(i % cols, down, this.next.seed) > down / GHOST) {
+        pixels[i - top * cols] = this.next.inks[0];
       }
-      if (y + 1 >= rows) break;
-      const below = (y + 1) * cols;
-      const flipped = new Set(this.flips.filter((f) => f[0] === y + 1).map((f) => f[1]));
-      row = row.map((_, x) => {
-        const c = column(x - 1);
-        if (x === 0 || x === width + 1) return this.cells[below + c];
-        if (held[below + c]) return 0;
-        return ((this.rule >> (row[x - 1] * 4 + row[x] * 2 + row[x + 1])) & 1) ^ (flipped.has(c) ? 1 : 0);
-      });
     }
-    canvas.width = width;
+    canvas.width = cols;
     canvas.height = GHOST;
-    const image = new ImageData(new Uint8ClampedArray(pixels.buffer), width, GHOST);
+    const image = new ImageData(new Uint8ClampedArray(pixels.buffer), cols, GHOST);
     canvas.getContext("2d").putImageData(image, 0, 0);
-    return left;
   }
 
   flip(at) {

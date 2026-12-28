@@ -14,9 +14,9 @@
     pointer.style.visibility = ghost.style.visibility = at ? "visible" : "hidden";
     if (!at) return;
     const { cell } = cascade.grid;
-    const left = cascade.preview(at, ghost);
+    cascade.preview(at, ghost);
     ghost.style.width = ghost.width * cell + "px";
-    ghost.style.transform = `translate(${left * cell}px, ${at[0] * cell}px)`;
+    ghost.style.transform = `translateY(${at[0] * cell}px)`;
     pointer.style.transform = `translate(${at[1] * cell}px, ${at[0] * cell}px)`;
   }
 
@@ -49,7 +49,6 @@
       cascade.rule ^= 1 << n;
       button.setAttribute("aria-pressed", String(Boolean((cascade.rule >> n) & 1)));
       ruleNumber.textContent = cascade.rule;
-      refresh(); // the number may have got wider
       cascade.print(0);
     });
     switches.append(button);
