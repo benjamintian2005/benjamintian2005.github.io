@@ -6,9 +6,9 @@ One cellular automaton covers the whole page, with experience and projects in sm
 
 ## How the pattern works
 
-Each row of cells is worked out from the row above it, starting from a single cell (Rule 30 by default). It fills the page and carries on behind the boxes. Clicking flips one cell. The page runs the pattern again with that flip, and paints every cell that came out different. Each click gets its own random colors and dissolves from one to the next on the way down. The page opens with one cell already flipped, somewhere new on every visit.
+Each row of cells is worked out from the row above it, starting from a single cell (Rule 30 by default). It fills the page and carries on behind the boxes.
 
-The colors are `--inks` in `global.css`. Cell size and print speed are near the top of `js/cascade.js`.
+There are 256 rules. The slider at the top of the page steps through the ones listed in `index.js`, and the eight switches at the end reach all of them. Cell size and print speed are near the top of `js/cascade.js`.
 
 ## Stack
 
@@ -17,7 +17,7 @@ Plain HTML/CSS/JS — no build step, no framework. Deploys as-is via GitHub Page
 - `index.html` — page structure and all the content
 - `global.css` — reset, colors and type
 - `index.css` — layout and components
-- `index.js` — connects the page to the automaton
+- `index.js` — the slider and the switches
 - `js/cascade.js` — the automaton behind the page
 
 ## Adding a job or project

@@ -18,7 +18,7 @@
     />
     <link rel="stylesheet" href="./global.css" />
     <link rel="stylesheet" href="./index.css" />
-    <noscript><style>.rule, .hint { display: none; }</style></noscript>
+    <noscript><style>.rule, .slider { display: none; }</style></noscript>
     <script src="./js/cascade.js" defer></script>
     <script src="./index.js" defer></script>
   </head>
@@ -33,11 +33,14 @@
         role="img"
         aria-label="A cellular automaton that starts from one cell at the top and grows to fill the whole page"
       ></canvas>
-      <canvas class="ghost" aria-hidden="true"></canvas>
-      <span class="pointer" aria-hidden="true"></span>
 
       <main>
         <header>
+          <label class="box slider">
+            <span>Change the pattern</span>
+            <b>Rule <span class="rule-number">30</span></b>
+            <input type="range" min="0" max="18" value="1" />
+          </label>
           <h1 class="box">Benjamin Tian</h1>
           <div class="about">
             <img
@@ -56,7 +59,6 @@
             <a class="box" href="https://23benjamint.itch.io/">itch.io</a>
             <a class="box" href="mailto:bt2388@nyu.edu">bt2388@nyu.edu</a>
           </nav>
-          <p class="box hint">Click the pattern. Every click is a new color.</p>
         </header>
 
         <section>
@@ -171,16 +173,9 @@
 
         <section class="rule">
           <h2 class="box">Rule <span class="rule-number">30</span></h2>
-          <div class="grid three">
-            <p class="box">One cell at the top started all of this. Each new cell looks at the three above it, and these eight switches decide if it turns on.</p>
+          <div class="grid">
+            <p class="box">One cell at the top started all of this. Each new cell looks at the three above it, and these eight switches decide if it turns on. That makes 256 rules, and the slider at the top stops at some of the best.</p>
             <div class="box switches" role="group" aria-label="Rule switches"></div>
-            <div class="box">
-              <p>A click flips one cell, and everything that changes because of it takes that click's colors. The page opens with one flipped at random.</p>
-              <div class="buttons">
-                <button type="button" class="flip">Flip one</button>
-                <button type="button" class="undo">Undo</button>
-              </div>
-            </div>
           </div>
         </section>
       </main>
