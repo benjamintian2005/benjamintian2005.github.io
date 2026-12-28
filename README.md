@@ -6,9 +6,9 @@ A single page of experience and projects, scattered through one cellular automat
 
 ## How the pattern works
 
-Each row of cells is worked out from the row above it, starting from a single cell (Rule 30 by default). Cells under text are held off, so the pattern flows around the words and closes up again underneath. Clicking flips one cell. The page runs the pattern again with that flip, and paints every cell that came out different in the color of that click. It opens with one cell already flipped, in yellow.
+Each row of cells is worked out from the row above it, starting from a single cell (Rule 30 by default). Cells under text are held off, so the pattern flows around the words and closes up again underneath. Clicking flips one cell. The page runs the pattern again with that flip, and paints every cell that came out different. Each click gets its own random colors and dissolves from one to the next on the way down. The page opens with one cell already flipped, somewhere new on every visit.
 
-The colors are `--flips` in `global.css`. Cell size and print speed are near the top of `js/cascade.js`.
+The colors are `--inks` in `global.css`. Cell size and print speed are near the top of `js/cascade.js`.
 
 ## Stack
 

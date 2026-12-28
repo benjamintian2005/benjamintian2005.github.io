@@ -6,14 +6,22 @@
 }
 
 .sheet,
+.ghost,
 .pointer {
   position: absolute;
   top: 0;
   left: 0;
 }
 
-.sheet {
+.sheet,
+.ghost {
   image-rendering: pixelated;
+}
+
+/* what the next click would start, under the mouse */
+.ghost {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .pointer {
