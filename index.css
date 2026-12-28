@@ -1,5 +1,11 @@
 /* the automaton, behind everything */
 .page {
+  /* The text column stops this far from the right edge, and the pattern runs
+     down what's left. On phones that's 7 cells: Rule 30 can die out in a strip
+     whose width is a multiple of 3. */
+  --channel: 42px;
+  --margin: 20px;
+
   position: relative;
   overflow: hidden;
   touch-action: manipulation;
@@ -30,79 +36,113 @@
   pointer-events: none;
 }
 
-/* the wide right padding on phones leaves the pattern a channel to run down */
-.content {
+main,
+footer {
   position: relative;
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 34px max(48px, 3.75vw) 0 max(20px, 3.75vw);
+}
+
+/* Every section is the same column with the same left edge. The space between
+   them is where the pattern gets across the page. */
+.section {
+  width: calc(100% - var(--channel));
+  margin-top: 210px;
+  padding: 24px 14px 28px var(--margin);
+}
+
+header.section {
+  margin-top: 150px;
+}
+
+/* the capitals line up with the text below them */
+h1,
+h2 {
+  margin-left: -0.03em;
+}
+
+h1 {
+  font-size: clamp(4rem, 8vw, 7.25rem);
+  line-height: 0.92;
+}
+
+h2 {
+  font-size: clamp(3.25rem, 5vw, 4.5rem);
+  line-height: 1;
+}
+
+h3 {
+  font-size: 1.625rem;
+}
+
+.entry {
+  margin-top: 2.25rem;
+}
+
+.meta,
+.hint {
+  color: var(--quiet);
 }
 
 /* top of the page */
-.intro {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 18px 40px;
-}
-
-.intro h1 {
-  font-size: clamp(66px, 8.6vw, 116px);
-  line-height: 0.9;
-}
-
-.intro > div {
-  width: min(318px, 100%);
-}
-
-.intro p {
-  font-size: 18px;
-  line-height: 1.36;
-  font-weight: 550;
-}
-
-.intro nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 18px;
-  margin-top: 6px;
-  font-weight: 650;
-}
-
-.intro nav a {
-  padding: 10px 0;
-}
-
 .portrait {
   display: block;
   width: 156px;
-  height: 188px;
-  object-fit: cover;
-  object-position: 50% 35%;
-  margin-left: calc((100% - 156px) * 0.66);
-  margin-top: clamp(48px, 9vw, 116px);
+  height: auto;
+  margin-bottom: 20px;
 }
 
-.hint {
-  width: min(250px, 100%);
-  margin-left: max(0px, (100% - 250px) * 0.3);
-  margin-top: clamp(-90px, 1080px - 100vw, 48px);
-  font-size: 18px;
-  line-height: 1.36;
+.intro {
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  font-weight: 550;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 6px 0;
   font-weight: 650;
 }
 
-/* rule switches, at the end of the page */
-.rule h2 {
-  margin-bottom: 6px;
+nav a,
+.link a {
+  display: inline-block;
+  padding: 10px 0;
 }
 
+/* jobs, projects and the stack */
+.role,
+.link {
+  font-weight: 650;
+}
+
+.entry h3 + p {
+  margin-top: 4px;
+}
+
+.meta:first-child {
+  margin-bottom: 4px;
+}
+
+.entry ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding-left: 1.1em;
+  list-style: square;
+}
+
+dl .entry {
+  margin-top: 1.25rem;
+}
+
+/* rule switches, at the end of the page */
 .switches {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
-  margin: 12px 0;
+  max-width: 22rem;
+  margin: 16px 0;
 }
 
 .switches button {
@@ -134,7 +174,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 16px;
 }
 
 .buttons button {
@@ -153,89 +193,19 @@
   background: var(--ink);
 }
 
-/* scattered blocks: see the comment at the top of index.html */
-.block {
-  width: min(var(--w) * 1px, 100%);
-  margin-left: max(0px, (100% - var(--w) * 1px) * var(--x));
-  margin-top: clamp(28px, var(--down) * 100vw / 1280, var(--down) * 1px);
-}
-
-/* sits beside the block before it, and drops below it when there's no room */
-.block.lift {
-  margin-top: clamp(
-    var(--up) * -1px,
-    (1180px - 100vw) * max(1, var(--up) / 100),
-    var(--down) * 1px
-  );
-}
-
-.block.big,
-.lead h3 {
-  font-size: clamp(52px, 6.4vw, 82px);
-}
-
-.block.big {
-  line-height: 1;
-}
-
-.lead h3 {
-  font-size: clamp(56px, 6.4vw, 82px);
-}
-
-.role {
-  margin-top: 6px;
-  font-weight: 650;
-}
-
-.block ul {
-  display: grid;
-  gap: 9px;
-  margin-top: 10px;
-}
-
-.project p {
-  margin-top: 9px;
-}
-
-.project h3 + p {
-  margin-top: 8px;
-}
-
-.links a {
-  display: inline-block;
-  margin-right: 10px;
-  padding: 9px 0;
-  font-weight: 650;
-}
-
-.stack {
-  display: grid;
-  gap: 10px;
-}
-
-.stack dt {
-  font-weight: 650;
-}
-
 /* end of the page */
 footer {
-  position: relative;
-  margin-top: clamp(90px, 13vw, 170px);
-  padding: 26px max(20px, 3.75vw) 44px;
-}
-
-footer div {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: 10px 40px;
-  max-width: 1264px;
-  margin: 0 auto;
+  margin-top: 210px;
+  padding: 32px var(--margin) 44px;
 }
 
 .email {
-  font-size: clamp(42px, 8.6vw, 116px);
+  font-size: clamp(42px, 8vw, 7.25rem);
   font-stretch: 78%;
   font-weight: 750;
   letter-spacing: -0.005em;
@@ -247,4 +217,55 @@ footer div {
 .source {
   padding: 11px 0;
   font-weight: 650;
+}
+
+/* From here up there's room for two columns. js/cascade.js changes cell size
+   at the same width. */
+@media (min-width: 700px) {
+  .page {
+    --channel: 14vw;
+    --margin: max(28px, 3.75vw);
+  }
+
+  .section {
+    max-width: calc(var(--margin) + 52rem);
+    margin-top: 240px;
+    padding-top: 34px;
+    padding-right: 2.5rem;
+    padding-bottom: 40px;
+  }
+
+  header.section {
+    margin-top: 0;
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+  }
+
+  .entry > * {
+    grid-column: 2;
+  }
+
+  .entry > .meta,
+  .entry > .portrait {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+
+  .entry > .meta,
+  .entry > h3 {
+    align-self: baseline;
+  }
+
+  .portrait {
+    width: 100%;
+    margin: 0;
+  }
+
+  footer {
+    margin-top: 240px;
+  }
 }
