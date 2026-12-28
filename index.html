@@ -6,250 +6,210 @@
     <title>Benjamin Tian — CS @ NYU</title>
     <meta
       name="description"
-      content="Benjamin Tian, CS student at NYU and forward deployed engineer at Attention. AI agents, full-stack products, and a running fascination with chaos theory and emergent complexity."
+      content="Benjamin Tian, CS student at NYU and forward deployed engineering intern at Attention. AI agents, full-stack products, and a running fascination with chaos theory and emergent complexity."
     />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0c10'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' fill='%237c5cff' text-anchor='middle'%3EBT%3C/text%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="./global.css" />
-    <link rel="stylesheet" href="./index.css" />
+    <!-- the first four rows of Rule 30 -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h9v9H0z'/%3E%3Cpath fill='%23111' d='M4 2h1v1H4zM3 3h3v1H3zM2 4h2v1H2zM6 4h1v1H6zM1 5h2v1H1zM4 5h4v1H4z'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..800;1,62..125,400..800&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="./global.css" />
+    <link rel="stylesheet" href="./index.css" />
+    <noscript><style>.rule, .life { display: none; }</style></noscript>
+    <script src="./js/life.js" defer></script>
+    <script src="./js/cascade.js" defer></script>
+    <script src="./index.js" defer></script>
   </head>
   <body>
-    <canvas id="scene3d-canvas" class="scene3d-canvas" aria-hidden="true"></canvas>
+    <!--
+      One cellular automaton is drawn behind the whole page. It flows around
+      every element marked data-hold:
+        data-hold         keeps clear of each line of text
+        data-hold="box"   keeps clear of the whole box
+      Blocks are placed with --w (width in px), --x (0 is left, 1 is right),
+      --down (space above) and --up (how far to tuck up beside the last block).
+    -->
+    <div class="page">
+      <canvas
+        class="sheet"
+        role="img"
+        aria-label="A cellular automaton that starts from one cell at the top and runs down the whole page, flowing around the text"
+      ></canvas>
+      <span class="pointer" aria-hidden="true"></span>
 
-    <header class="site-header">
-      <div class="header-inner">
-        <div class="identity">
-          <img class="avatar" src="images/profilepicture.png" alt="Photo of Benjamin Tian" width="88" height="88" />
+      <main class="content">
+        <header class="intro">
+          <h1 data-hold>Benjamin<br />Tian</h1>
           <div>
-            <h1 class="name">Benjamin Tian</h1>
+            <p data-hold>CS student at NYU and forward deployed engineering intern at Attention. I build AI agents and full-stack products, and I have a running fascination with chaos theory and emergent complexity.</p>
+            <nav aria-label="Links">
+              <a data-hold href="./Benjamin_Tian_Resume.pdf">Resume</a>
+              <a data-hold href="https://github.com/benjamintian2005">GitHub</a>
+              <a data-hold href="https://www.linkedin.com/in/benjamin-tian-4b8843149/">LinkedIn</a>
+              <a data-hold href="https://23benjamint.itch.io/">itch.io</a>
+              <a data-hold href="mailto:bt2388@nyu.edu">bt2388@nyu.edu</a>
+            </nav>
           </div>
-        </div>
+        </header>
 
-        <div class="header-actions">
-          <nav class="social-links" aria-label="Social links">
-            <a href="https://www.linkedin.com/in/benjamin-tian-4b8843149/" target="_blank" rel="noopener" aria-label="LinkedIn">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8.24h4V23h-4V8.24zM8.5 8.24h3.83v2.01h.05c.53-1 1.84-2.06 3.79-2.06 4.06 0 4.81 2.67 4.81 6.14V23h-4v-6.9c0-1.65-.03-3.77-2.3-3.77-2.3 0-2.65 1.8-2.65 3.65V23h-4V8.24z"/></svg>
-            </a>
-            <a href="https://github.com/benjamintian2005" target="_blank" rel="noopener" aria-label="GitHub">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.93.57.11.78-.25.78-.55 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.09 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .3.2.66.79.55A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-            </a>
-            <a href="mailto:bt2388@nyu.edu" aria-label="Email">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M1.5 4.5h21a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-21a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm10.5 8.14L3.16 6.5h16.68L12 12.64zM2 8.1V18h20V8.1l-10 6.9-10-6.9z"/></svg>
-            </a>
-            <a href="https://23benjamint.itch.io/" target="_blank" rel="noopener" aria-label="itch.io">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M2.66 3.5C1.78 4.36 0 6.4 0 6.86c0 .85 1.5 2.14 2 2.14.85 0 1.9-.86 3.02-.86.9 0 1.98.87 3 .87.44 0 1.05-.24 1.55-.55.5.31 1.11.55 1.55.55.44 0 1.05-.24 1.55-.55.5.31 1.1.55 1.55.55 1.02 0 2.1-.87 3-.87 1.12 0 2.17.86 3.02.86.5 0 2-1.29 2-2.14 0-.46-1.78-2.5-2.66-3.36C20.16 3.15 18.5 3 12 3S3.84 3.15 2.66 3.5zM6 10.5c-1.5 0-2.94-.53-3.86-1.02L1.7 17.3c-.14 1.32.65 2.2 2.5 2.2 1.98 0 3.1-1.32 3.4-3.05l.4-2.45h7.98l.4 2.45c.29 1.73 1.42 3.05 3.4 3.05 1.85 0 2.64-.88 2.5-2.2l-.44-7.82c-.92.49-2.36 1.02-3.86 1.02-1.02 0-2.03-.4-2.8-.83a5.3 5.3 0 0 1-1.62.36V13H9.44v-2.97a5.3 5.3 0 0 1-1.62-.36c-.77.43-1.78.83-2.8.83z"/></svg>
-            </a>
-          </nav>
-          <a class="resume-btn" href="./Benjamin_Tian_Resume.pdf" target="_blank" rel="noopener">
-            Resume
-          </a>
-        </div>
-      </div>
-    </header>
+        <img
+          data-hold="box"
+          class="portrait"
+          src="./images/portrait.jpg"
+          width="156"
+          height="188"
+          alt="Benjamin Tian, smiling, in a navy blazer and white shirt"
+        />
 
-    <main>
-      <section id="experience" aria-labelledby="experience-heading">
-        <div class="section-label">
-          <span class="section-index">// experience</span>
-          <div class="divider-3d" aria-hidden="true"></div>
-        </div>
-        <h2 id="experience-heading" class="visually-hidden">Experience</h2>
-
-        <ol class="timeline">
-          <li class="timeline-row tilt">
-            <div class="timeline-row-top">
-              <h3 class="timeline-title">Forward Deployed Engineering Intern</h3>
-              <span class="timeline-meta">Attention · New York, NY · Sep 2026 – Present</span>
-            </div>
-            <ul class="timeline-bullets">
-              <li>Deployed production LLM agents automating GTM workflows for 20+ enterprise customers — sales calls into structured CRM updates, follow-ups, and deal-risk alerts in Salesforce and HubSpot.</li>
-              <li>Architected agentic integrations connecting agents to customer tech stacks (Slack, Gmail, Zoom, Teams) via REST APIs, webhooks, and MCP.</li>
-              <li>Built an LLM evals harness benchmarking agent output quality, catching regressions pre-release and improving extraction accuracy by 12%.</li>
-            </ul>
-          </li>
-
-          <li class="timeline-row tilt">
-            <div class="timeline-row-top">
-              <h3 class="timeline-title">Software Engineering Intern</h3>
-              <span class="timeline-meta">Royal Bank of Canada · Jersey City, NJ · Jun – Aug 2026</span>
-            </div>
-            <ul class="timeline-bullets">
-              <li>Engineered a Go-based validation feature enforcing role-based access tiers in the CI/CD pipeline, closing a cross-environment access control gap.</li>
-              <li>Built an AI agent on Salus automating vulnerability scanning across 5+ repositories, flagging 6 vulnerabilities and cutting manual review time by 15%.</li>
-              <li>Authored an internal architecture-docs hub using CALM (FINOS) diagrams-as-code, replacing manually maintained Confluence docs.</li>
-            </ul>
-          </li>
-
-          <li class="timeline-row tilt">
-            <div class="timeline-row-top">
-              <h3 class="timeline-title">Software Engineering Intern</h3>
-              <span class="timeline-meta">fundamenta.ai · Brooklyn, NY · Jun – Aug 2025</span>
-            </div>
-            <ul class="timeline-bullets">
-              <li>Designed a Python geospatial pipeline over OpenStreetMap APIs, collecting 100K+ global retail locations and improving AI training data coverage by 35%.</li>
-              <li>Delivered a responsive Next.js/Supabase/Vercel landing page from Figma designs, optimized for SEO and accessibility.</li>
-            </ul>
-          </li>
-
-          <li class="timeline-row tilt">
-            <div class="timeline-row-top">
-              <h3 class="timeline-title">Software Engineering Intern</h3>
-              <span class="timeline-meta">Landing.AI · Palo Alto, CA · May – Aug 2024</span>
-            </div>
-            <ul class="timeline-bullets">
-              <li>Automated a Python model-quantization pipeline for edge AI deployment on Qualcomm tooling.</li>
-              <li>Converted a computer vision model from FP16 to INT16 activations while preserving 98% accuracy.</li>
-            </ul>
-          </li>
-        </ol>
-      </section>
-
-      <section id="projects" aria-labelledby="projects-heading">
-        <div class="section-label">
-          <span class="section-index">// projects</span>
-          <div class="divider-3d" aria-hidden="true"></div>
-        </div>
-        <h2 id="projects-heading" class="visually-hidden">Projects</h2>
-
-        <ol class="project-index">
-          <li class="project-row tilt">
-            <div class="project-row-top">
-              <h3 class="project-title">AIRA</h3>
-              <ul class="tags">
-                <li class="tag">Next.js</li>
-                <li class="tag">Supabase</li>
-                <li class="tag">Claude API</li>
-                <li class="tag">Stripe</li>
-              </ul>
-            </div>
-            <p class="project-desc">
-              Full-stack generative AI app that turns goals into an LLM-managed sprint board. Deterministic guardrails sit beneath model-graded standups so outcomes can't be gamed via prompt injection, wired to real Stripe charges triggered by model-issued accountability verdicts.
-            </p>
-            <div class="project-links">
-              <a href="https://aira1.org" target="_blank" rel="noopener">Live</a>
-            </div>
-          </li>
-
-          <li class="project-row tilt">
-            <div class="project-row-top">
-              <h3 class="project-title">Niche Finder</h3>
-              <ul class="tags">
-                <li class="tag">Next.js</li>
-                <li class="tag">AI Agents</li>
-              </ul>
-            </div>
-            <p class="project-desc">
-              Chat-driven research tool for YouTube automation creators: tracks view-velocity across ~18 niches and answers "what's blowing up right now?" using an LLM with tool-calling over real snapshot data.
-            </p>
-            <div class="project-links">
-              <a href="https://github.com/benjamintian2005/niche-finder" target="_blank" rel="noopener">Source</a>
-            </div>
-          </li>
-
-          <li class="project-row tilt">
-            <div class="project-row-top">
-              <h3 class="project-title">AI Gartic Phone</h3>
-              <ul class="tags">
-                <li class="tag">Python</li>
-                <li class="tag">AI Agents</li>
-              </ul>
-            </div>
-            <p class="project-desc">
-              One Claude instance draws a word in turtle graphics; a second instance has to guess what it drew. Pictionary played by the same model against itself.
-            </p>
-            <div class="project-links">
-              <a href="https://github.com/benjamintian2005/AI-Gartic-Phone" target="_blank" rel="noopener">Source</a>
-            </div>
-          </li>
-
-          <li class="project-row tilt">
-            <div class="project-row-top">
-              <h3 class="project-title">Stacks</h3>
-              <ul class="tags">
-                <li class="tag">Next.js</li>
-                <li class="tag">TypeScript</li>
-              </ul>
-            </div>
-            <p class="project-desc">
-              A consolidated media tracker — one place to search, rate, log, and list everything you watch, read, play, and listen to. Letterboxd + Goodreads + RateYourMusic + MyAnimeList + a games tracker, combined, with accounts, social follows, and an activity feed.
-            </p>
-            <div class="project-links">
-              <a href="https://github.com/benjamintian2005/AWS-hosted-media-portfolio" target="_blank" rel="noopener">Source</a>
-            </div>
-          </li>
-
-          <li class="project-row tilt">
-            <div class="project-row-top">
-              <h3 class="project-title">YouTube Title Prediction Model</h3>
-              <ul class="tags">
-                <li class="tag">Python</li>
-                <li class="tag">ML</li>
-              </ul>
-            </div>
-            <p class="project-desc">
-              Predicts how a YouTube title will perform, using TF-IDF text features and a ridge regression model trained on scraped video data.
-            </p>
-            <div class="project-links">
-              <a href="https://github.com/benjamintian2005/youtube-title-prediction-model" target="_blank" rel="noopener">Source</a>
-            </div>
-          </li>
-
-          <li class="project-row tilt">
-            <div class="project-row-top">
-              <h3 class="project-title">Fish Recognition</h3>
-              <ul class="tags">
-                <li class="tag">Android</li>
-                <li class="tag">ML</li>
-              </ul>
-            </div>
-            <p class="project-desc">
-              Identifies fish species from a photo on-device, running a YOLOv5 model through PyTorch Mobile.
-            </p>
-            <div class="project-links">
-              <a href="https://23benjamint.github.io/fishapp/" target="_blank" rel="noopener">Live</a>
-            </div>
-          </li>
-        </ol>
-      </section>
-
-      <section id="skills" aria-labelledby="skills-heading">
-        <div class="section-label">
-          <span class="section-index">// stack</span>
-          <div class="divider-3d" aria-hidden="true"></div>
-        </div>
-        <h2 id="skills-heading" class="visually-hidden">Skills</h2>
-
-        <dl class="skills-grid">
-          <div class="skills-row">
-            <dt>Languages</dt>
-            <dd>Python, TypeScript, JavaScript, Go, Java, C, C++, SQL, HTML/CSS</dd>
+        <section class="rule" aria-label="The rule behind the pattern">
+          <h2 data-hold>Rule <span class="rule-number">30</span></h2>
+          <p data-hold>One cell at the top started all of this. Each new cell looks at the three above it, and these eight switches decide if it turns on. The pattern has to run around everything I put in its way.</p>
+          <div data-hold="box" class="switches" role="group" aria-label="Rule switches"></div>
+          <p data-hold>One cell near the top is already flipped. Everything it changed is yellow. Click anywhere in the pattern to flip another.</p>
+          <div data-hold="box" class="buttons">
+            <button type="button" class="flip">Flip one</button>
+            <button type="button" class="undo">Undo</button>
+            <button type="button" class="motion">Pause motion</button>
           </div>
-          <div class="skills-row">
-            <dt>AI &amp; LLMs</dt>
-            <dd>LLMs, Generative AI, AI Agents, Agentic Workflows, LLM Evals, Prompt Engineering, MCP, Claude API</dd>
+        </section>
+
+        <h2 data-hold class="block big" style="--w: 330; --x: 0.02; --down: 150">Experience</h2>
+
+        <article class="block lift" style="--w: 460; --x: 0.94; --up: 110; --down: 72">
+          <h3 data-hold>Attention</h3>
+          <p data-hold class="role">Forward Deployed Engineering Intern</p>
+          <p data-hold>New York, NY. Sep 2026 to present</p>
+          <ul>
+            <li data-hold>Deployed production LLM agents automating GTM workflows for 20+ enterprise customers: sales calls into structured CRM updates, follow-ups, and deal-risk alerts in Salesforce and HubSpot.</li>
+            <li data-hold>Architected agentic integrations connecting agents to customer tech stacks (Slack, Gmail, Zoom, Teams) via REST APIs, webhooks, and MCP.</li>
+            <li data-hold>Built an LLM evals harness benchmarking agent output quality, catching regressions pre-release and improving extraction accuracy by 12%.</li>
+          </ul>
+        </article>
+
+        <article class="block lift" style="--w: 460; --x: 0.1; --up: 60; --down: 120">
+          <h3 data-hold>Royal Bank of Canada</h3>
+          <p data-hold class="role">Software Engineering Intern</p>
+          <p data-hold>Jersey City, NJ. Jun to Aug 2026</p>
+          <ul>
+            <li data-hold>Engineered a Go-based validation feature enforcing role-based access tiers in the CI/CD pipeline, closing a cross-environment access control gap.</li>
+            <li data-hold>Built an AI agent on Salus automating vulnerability scanning across 5+ repositories, flagging 6 vulnerabilities and cutting manual review time by 15%.</li>
+            <li data-hold>Authored an internal architecture-docs hub using CALM (FINOS) diagrams-as-code, replacing manually maintained Confluence docs.</li>
+          </ul>
+        </article>
+
+        <article class="block lift" style="--w: 430; --x: 0.86; --up: 90; --down: 120">
+          <h3 data-hold>fundamenta.ai</h3>
+          <p data-hold class="role">Software Engineering Intern</p>
+          <p data-hold>Brooklyn, NY. Jun to Aug 2025</p>
+          <ul>
+            <li data-hold>Designed a Python geospatial pipeline over OpenStreetMap APIs, collecting 100K+ global retail locations and improving AI training data coverage by 35%.</li>
+            <li data-hold>Delivered a responsive Next.js/Supabase/Vercel landing page from Figma designs, optimized for SEO and accessibility.</li>
+          </ul>
+        </article>
+
+        <article class="block lift" style="--w: 400; --x: 0.2; --up: 60; --down: 120">
+          <h3 data-hold>Landing.AI</h3>
+          <p data-hold class="role">Software Engineering Intern</p>
+          <p data-hold>Palo Alto, CA. May to Aug 2024</p>
+          <ul>
+            <li data-hold>Automated a Python model-quantization pipeline for edge AI deployment on Qualcomm tooling.</li>
+            <li data-hold>Converted a computer vision model from FP16 to INT16 activations while preserving 98% accuracy.</li>
+          </ul>
+        </article>
+
+        <h2 data-hold class="block lift big" style="--w: 270; --x: 0.93; --up: 30; --down: 120">Projects</h2>
+
+        <article class="block project lead" style="--w: 520; --x: 0.06; --down: 110">
+          <div data-hold="box" class="life" style="--h: 120">
+            <canvas data-life="aira" role="img" aria-label="Game of Life: three eaters absorbing a stream of gliders"></canvas>
           </div>
-          <div class="skills-row">
-            <dt>Frameworks</dt>
-            <dd>React, Next.js, Node.js, Flask, PyTorch, Tailwind CSS</dd>
+          <h3 data-hold>AIRA</h3>
+          <p data-hold>Full-stack generative AI app that turns goals into an LLM-managed sprint board. Deterministic guardrails sit beneath model-graded standups so outcomes can't be gamed via prompt injection, wired to real Stripe charges triggered by model-issued accountability verdicts.</p>
+          <p data-hold class="caption">Gliders keep attacking, and the eaters absorb every one. Those are the guardrails.</p>
+          <p data-hold class="links"><a href="https://aira1.org">aira1.org</a> Next.js, Supabase, Claude API, Stripe</p>
+        </article>
+
+        <article class="block lift project" style="--w: 430; --x: 0.97; --up: 190; --down: 120">
+          <div data-hold="box" class="life" style="--h: 156">
+            <canvas data-life="niche" role="img" aria-label="Game of Life: the R-pentomino growing from five cells"></canvas>
           </div>
-          <div class="skills-row">
-            <dt>Platforms</dt>
-            <dd>Git, Docker, CI/CD, PostgreSQL, Supabase, Vercel, REST APIs, Figma</dd>
+          <h3 data-hold>Niche Finder</h3>
+          <p data-hold>Chat-driven research tool for YouTube automation creators: tracks view-velocity across ~18 niches and answers "what's blowing up right now?" using an LLM with tool-calling over real snapshot data.</p>
+          <p data-hold class="caption">The R-pentomino: five cells, blowing up.</p>
+          <p data-hold class="links"><a href="https://github.com/benjamintian2005/niche-finder">Source</a> Next.js, AI agents</p>
+        </article>
+
+        <article class="block lift project" style="--w: 400; --x: 0.16; --up: 110; --down: 120">
+          <div data-hold="box" class="life" style="--h: 72; --life-w: 168px">
+            <canvas data-life="gartic" role="img" aria-label="Game of Life: a shape shuttling between two blocks"></canvas>
+          </div>
+          <h3 data-hold>AI Gartic Phone</h3>
+          <p data-hold>One Claude instance draws a word in turtle graphics; a second instance has to guess what it drew. Pictionary played by the same model against itself.</p>
+          <p data-hold class="caption">A queen bee shuttle, passed back and forth between two blocks.</p>
+          <p data-hold class="links"><a href="https://github.com/benjamintian2005/AI-Gartic-Phone">Source</a> Python, AI agents</p>
+        </article>
+
+        <article class="block lift project" style="--w: 440; --x: 0.84; --up: 130; --down: 120">
+          <div data-hold="box" class="life" style="--h: 36; --life-w: 332px">
+            <canvas data-life="stacks" role="img" aria-label="Game of Life: block, beehive, loaf, boat, tub and pond"></canvas>
+          </div>
+          <h3 data-hold>Stacks</h3>
+          <p data-hold>A consolidated media tracker: one place to search, rate, log, and list everything you watch, read, play, and listen to. Letterboxd + Goodreads + RateYourMusic + MyAnimeList + a games tracker, combined, with accounts, social follows, and an activity feed.</p>
+          <p data-hold class="caption">Six kinds of still life, all staying where you put them.</p>
+          <p data-hold class="links"><a href="https://github.com/benjamintian2005/AWS-hosted-media-portfolio">Source</a> Next.js, TypeScript</p>
+        </article>
+
+        <article class="block lift project" style="--w: 480; --x: 0.04; --up: 130; --down: 120">
+          <div data-hold="box" class="life" style="--h: 198">
+            <canvas data-life="title" role="img" aria-label="Game of Life: diehard on the left, which dies, and acorn on the right, which grows"></canvas>
+          </div>
+          <h3 data-hold>YouTube Title Prediction Model</h3>
+          <p data-hold>Predicts how a YouTube title will perform, using TF-IDF text features and a ridge regression model trained on scraped video data.</p>
+          <p data-hold class="caption">Two starts of seven cells each. One dies out, one takes off.</p>
+          <p data-hold class="links"><a href="https://github.com/benjamintian2005/youtube-title-prediction-model">Source</a> Python, ML</p>
+        </article>
+
+        <article class="block lift project" style="--w: 390; --x: 0.8; --up: 130; --down: 120">
+          <div data-hold="box" class="life" style="--h: 42">
+            <canvas data-life="fish" role="img" aria-label="Game of Life: three sizes of spaceship swimming left"></canvas>
+          </div>
+          <h3 data-hold>Fish Recognition</h3>
+          <p data-hold>Identifies fish species from a photo on-device, running a YOLOv5 model through PyTorch Mobile.</p>
+          <p data-hold class="caption">A small fish, a medium fish and a big fish. Life players really call them that.</p>
+          <p data-hold class="links"><a href="https://23benjamint.github.io/fishapp/">Demo</a> Android, ML</p>
+        </article>
+
+        <h2 data-hold class="block lift big" style="--w: 180; --x: 0.1; --up: 20; --down: 120">Stack</h2>
+
+        <dl class="block stack" style="--w: 500; --x: 0.62; --down: 70">
+          <div>
+            <dt data-hold>Languages</dt>
+            <dd data-hold>Python, TypeScript, JavaScript, Go, Java, C, C++, SQL, HTML/CSS</dd>
+          </div>
+          <div>
+            <dt data-hold>AI and LLMs</dt>
+            <dd data-hold>LLMs, Generative AI, AI Agents, Agentic Workflows, LLM Evals, Prompt Engineering, MCP, Claude API</dd>
+          </div>
+          <div>
+            <dt data-hold>Frameworks</dt>
+            <dd data-hold>React, Next.js, Node.js, Flask, PyTorch, Tailwind CSS</dd>
+          </div>
+          <div>
+            <dt data-hold>Platforms</dt>
+            <dd data-hold>Git, Docker, CI/CD, PostgreSQL, Supabase, Vercel, REST APIs, Figma</dd>
           </div>
         </dl>
-      </section>
-    </main>
+      </main>
 
-    <footer class="site-footer">
-      <p>Benjamin Tian · <a href="https://github.com/benjamintian2005/benjamintian2005.github.io" target="_blank" rel="noopener">source of this site</a></p>
-    </footer>
-
-    <script src="./js/scene3d.js"></script>
-    <script src="./index.js"></script>
+      <footer data-hold="box" data-end>
+        <div>
+          <a class="email" href="mailto:bt2388@nyu.edu">bt2388@nyu.edu</a>
+          <a class="source" href="https://github.com/benjamintian2005/benjamintian2005.github.io">Source of this site</a>
+        </div>
+      </footer>
+    </div>
   </body>
 </html>
